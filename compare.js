@@ -145,7 +145,8 @@
     #c-shot::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 22%, rgba(3,9,18,.6) 40%, rgba(3,9,18,.6) 52%, transparent 70%), radial-gradient(ellipse at 50% 50%, transparent 45%, rgba(3,7,14,.75)), rgba(0,40,80,.18); }
     #c-notice div { text-shadow: 0 0 calc(.5 * var(--u)) #000, 0 0 calc(.2 * var(--u)) #000; position: absolute; left: 0; right: 0; top: 36%; text-align: center; line-height: 2; font-size: calc(2 * var(--u)); letter-spacing: .06em; color: #cfe6f2; }
     #c-notice b { display: block; font-size: calc(1.6 * var(--u)); letter-spacing: .6em; text-indent: .6em; color: #ffe08a; margin-bottom: calc(1 * var(--u)); }
-    #c-go { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; background: rgba(3,7,14,.6); cursor: pointer; text-align: center; letter-spacing: .2em; font-size: calc(2 * var(--u)); color: #7fd6ff; }`;
+    #c-back { position: fixed; top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); z-index: 30; padding: 8px 12px; border: 1px solid #2c5a78; background: rgba(3,7,14,.7); color: #9fd8ff; font: 14px "BIZ UDPGothic", "Yu Gothic UI", sans-serif; text-decoration: none; }
+    #c-go { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; background: rgba(3,7,14,.6); cursor: pointer; text-align: center; letter-spacing: .2em; font-size: max(20px, calc(2 * var(--u))); color: #7fd6ff; }`;
   if (SHORT >= 0) {
     document.body.classList.add("short");
     // 56u wide, 100u high; the app's own buttons cover the bottom fifth and the lower right edge
@@ -529,17 +530,25 @@
     const res = SHORT < 0 && await fetch("bgm/mix.m4a", { cache: "no-cache" });
     if (res && res.ok) { audio.src = URL.createObjectURL(await res.blob()); sound = true; }
   } catch (e) {}
+  // On the web there is no soundtrack: start by itself, at the end of the title, instead of on a black screen.
+  const web = !sound && !opt.has("export"), touch = matchMedia("(pointer: coarse)").matches;
+  if (web && SHORT < 0 && !opt.has("t")) t = 22;
   const go = document.createElement("div");
-  go.id = "c-go"; go.innerHTML = "<div>&#9654; クリックで再生<br><small style='font-size:.6em;color:#9fc4d8'>Space・クリック: 再生と停止 / ← →: 5秒 / Home: 最初から / F11: 全画面<br>スマホは横向きがおすすめです</small></div>";
+  go.id = "c-go"; go.innerHTML = "<div>&#9654; " + (touch ? "タップで再生<br><small style='font-size:.6em;color:#9fc4d8'>スマホは横向きがおすすめです" : "クリックで再生<br><small style='font-size:.6em;color:#9fc4d8'>Space・クリック: 再生と停止 / ← →: 5秒 / Home: 最初から / F11: 全画面") + "</small></div>";
   if (!opt.has("export")) document.body.appendChild(go);
   function play(on) {
-    playing = on; go.style.display = on || t > 0 ? "none" : "";
+    playing = on; go.style.display = on || (!web && t > 0) ? "none" : "";
     if (!sound) return;
     if (on) { audio.currentTime = t; audio.play().catch(() => {}); } else audio.pause();
   }
   function jump(x) { t = clamp(x, 0, TIME); if (sound) audio.currentTime = t; frame(t); }
-  if (!sound && !opt.has("export")) el.song.style.visibility = "hidden"; // names the music, so it needs the music
-  go.onclick = (e) => { e.stopPropagation(); play(true); };
+  if (web) {
+    el.song.style.visibility = "hidden"; // names the music, so it needs the music
+    const back = document.createElement("a");
+    back.id = "c-back"; back.href = location.pathname; back.textContent = "× 地図に戻る";
+    back.onclick = (e) => e.stopPropagation();
+    document.body.appendChild(back);
+  }
   addEventListener("click", () => { if (t >= TIME) t = 0; play(!playing); });
   addEventListener("keydown", (e) => {
     if (e.code === "Space") { e.preventDefault(); if (t >= TIME) t = 0; play(!playing); }
@@ -550,6 +559,7 @@
   addEventListener("resize", () => { frame(t); });
   frame(t);
   if (opt.has("export")) return;
+  if (web) play(true);
   requestAnimationFrame(function loop(now) {
     const dt = Math.min((now - last) / 1000, 0.1); last = now;
     if (playing) {
