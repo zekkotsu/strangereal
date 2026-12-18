@@ -70,6 +70,7 @@
   .node.hide { display: none; }
   @keyframes pulse { 0% { r: 6px; opacity: 1; } 100% { r: 22px; opacity: 0; } }
   .plane { pointer-events: none; }
+  svg:has(> .pl-body) { overflow: visible; } /* scaled-up icons may pass the viewBox */
   .pl-edge { fill: none; stroke: #03070e; stroke-width: 9; stroke-linejoin: round; }
   .pl-body { fill: #fff; stroke-width: 3.6; stroke-linejoin: round; paint-order: stroke; } /* colour rim outside only, so thin noses keep their white */
 
@@ -286,6 +287,7 @@
   const svg = $("svg"), stage = $("stage"), view = $("view");
   const games = window.GAMES;
   const SEG_MS = 1100, DWELL_MS = 350;
+  const MAX_KM_S = 3000; // long legs slow down to this on-screen speed (km per second at x1)
 
   // ---------- build geometry ----------
   function curve(a, b) {
@@ -383,9 +385,17 @@
           [7.8, 25.3], [10.2, 30.6], [10.2, 32.8], [19.7, 43.7], [19.7, 47.5], [16.5, 49.8], [5.9, 44.4], [4.6, 42.8], [3.6, 45.1],
           [1.3, 45.1], [0.6, 43], [0, 42.8]]
   };
+  // Every shape is drawn at the same length, so slim ones (F-15) looked small next to the F-22.
+  // Scale each up until its top-view area matches the largest one.
+  const area = (h) => h.reduce((a, p, i) => i ? a + (p[0] + h[i - 1][0]) * (p[1] - h[i - 1][1]) : 0, 0);
+  const SIZE = {};
+  for (const k in SHAPES) SIZE[k] = area(SHAPES[k]);
+  const maxArea = Math.max(...Object.values(SIZE));
+  for (const k in SIZE) SIZE[k] = Math.sqrt(maxArea / SIZE[k]);
   // sweep 0..1 folds the F-14's wings from 20 to 68 degrees; other shapes ignore it.
   function planeD(key, sweep) {
-    let h = SHAPES[key] || SHAPES.f15;
+    if (!SHAPES[key]) key = "f15";
+    let h = SHAPES[key];
     if (key === "f14" && sweep) {
       const a = sweep * 47 * Math.PI / 180, c = Math.cos(a), n = Math.sin(a), px = 17.3, py = 4.4;
       h = h.map((p, i) => {
@@ -394,7 +404,8 @@
         return p;
       });
     }
-    const right = h.map((p) => `${p[0]} ${p[1]}`), left = h.slice(1, -1).reverse().map((p) => `${-p[0]} ${p[1]}`);
+    const k = SIZE[key], f = (v) => +(v * k).toFixed(2);
+    const right = h.map((p) => `${f(p[0])} ${f(p[1])}`), left = h.slice(1, -1).reverse().map((p) => `${f(-p[0])} ${f(p[1])}`);
     return "M" + right.concat(left).join(" L") + " Z";
   }
   const PLANE_PX = 46; // on-screen length of the aircraft icon
@@ -884,7 +895,7 @@
       else {
         const fi = Math.floor(sel.p);
         const seg = sel.segs[fi];
-        const dur = seg && seg.moved ? SEG_MS : 500;
+        const dur = seg && seg.moved ? Math.max(SEG_MS, legKm(sel.main[fi], sel.main[fi + 1]) / MAX_KM_S * 1000) : 500;
         let p = sel.p + dt * speed / dur;
         if (p >= fi + 1) { p = fi + 1; dwell = DWELL_MS; }
         sel.p = Math.min(p, n);
