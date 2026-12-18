@@ -4,6 +4,8 @@
 // ACX: the game gives no mission dates (only Oct-Dec 2020) and the wiki has lat/lon for four places;
 //      the rest were placed from the wiki's descriptions, then every point was hand-adjusted on the map (?edit), 2026-12-18.
 // AC8: positions not on the wiki were read off the in-game Free Flight map (about +-2 deg), 2026-12-07.
+// AC7 SP1-SP3: the DLC missions, flown between 13 and 14. Dates are from the wiki's pages on the places
+//      (Artiglio Port, Anchorhead, Spring Sea), read 2026-12-19.
 // alt: true     -> branch mission (not on the main route line).
 // craft / shape  -> package (cover art) aircraft and the key of its silhouette in index.html.
 window.GAMES = [
@@ -125,12 +127,15 @@ window.GAMES = [
       { n: "05", t: "444", d: "2019.07.01", loc: "ザップランド(第444航空基地)", lat: -2.86, lon: -21.9 },
       { n: "06", t: "Long Day", d: "2019.07.04", loc: "ロカ・ロハ", lat: 2.4, lon: -30.56 },
       { n: "07", t: "First Contact", d: "2019.07.12", loc: "インシー渓谷", lat: 8.54, lon: -26.3 },
-      { n: "08", t: "Pipeline Destruction", d: "2019.07.22", loc: "アルティーリョ港", lat: -3.47, lon: -41.07 },
+      { n: "08", t: "Pipeline Destruction", d: "2019.07.22", loc: "アルティーリョ港", lat: -3.37, lon: -41.39 },
       { n: "09", t: "Faceless Soldier", d: "2019.07.27", loc: "ワイアポロ山脈", lat: 15.14, lon: -24.85 },
       { n: "10", t: "Transfer Orders", d: "2019.08.05", loc: "ボルゴデレスト", lat: 12.94, lon: -14.58 },
       { n: "11", t: "Fleet Destruction", d: "2019.08.10", loc: "スナイダーズトップ", lat: 27.45, lon: -27.58 },
       { n: "12", t: "Stonehenge Defensive", d: "2019.08.19", loc: "ハッティーズ砂漠(ストーンヘンジ)", lat: 9.31, lon: -49.53 },
       { n: "13", t: "Bunker Buster", d: "2019.09.02", loc: "シエラプラタ", lat: 17.85, lon: -54.09 },
+      { n: "SP1", t: "Unexpected Visitor", d: "2019.09.04", loc: "アルティーリョ港", lat: -3.37, lon: -41.39 },
+      { n: "SP2", t: "Anchorhead Raid", d: "2019.09.10", loc: "アンカーヘッド", lat: 9.38, lon: -61.93 },
+      { n: "SP3", t: "Ten Million Relief Plan", d: "2019.09.14", loc: "スプリング海 PX80443海域", lat: -1.42, lon: -81.63, approx: true },
       { n: "14", t: "Cape Rainy Assault", d: "2019.09.16", loc: "レイニー岬", lat: 29.52, lon: -61.95 },
       { n: "15", t: "Battle for Farbanti", d: "2019.09.19", loc: "エルジア首都ファーバンティ", lat: 20.65, lon: -76.92 },
       { n: "16", t: "Last Hope", d: "2019.10.01", loc: "アンカーヘッド", lat: 10.52, lon: -61.93 },
