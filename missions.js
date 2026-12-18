@@ -214,3 +214,52 @@ window.GAMES = [
     ]
   }
 ];
+
+// ACE COMBAT 3 electrosphere (Japanese version): a hidden page (index.html?electrosphere).
+// Nemo is an AI and the whole war is a simulation, so these routes are kept out of GAMES:
+// no tour, no distance race. Mission list: acecombat.wiki.gg "Missions (Japan)" (read 2026-12-18).
+// Places that the other games already have keep those positions; the rest were read off the briefing
+// images and hand-placed with ?electrosphere&edit (2026-12-18). North Point and the open sea east of
+// Usea have nothing more to go on and stay where they were first put.
+window.ELECTRO = (() => {
+  // [name, lat, lon, fixed]: fixed = the same place in another game, whose position is used as is
+  const L = {
+    expo: ["エキスポシティ", 9.29, -16.53, 1], waia: ["ワイアポロ山脈", 12.78, -26.06, 1], chopin: ["ショパンブルク", -0.47, -45.57, 1],
+    rocky: ["ロッキー島", 5.95, -5.51, 1], hatties: ["ハッティーズ渓谷(ストーンヘンジ付近)", 9.31, -49.53, 1], axel: ["アクセル湾", -1.27, -53.83],
+    lambert: ["ランバート山脈", 28.04, -65.23], white: ["ホワイトバレー", 33.1, -35.5, 1], comona: ["コモナ諸島", -17.43, -16.57, 1],
+    sandbury: ["サンドベリー砂漠", 17.51, -39.9], edwards: ["ポートエドワーズ", 21.26, -21.08], north: ["ノースポイント", 30.5, -6.5],
+    scofield: ["スクフィールズ高原", -7.46, -28.84, 1], amber: ["アンバー山脈", 22.38, -57.68], petrol: ["ペトロール海岸", 21.19, -10.27],
+    eusian: ["ユージア東方の海上", 14, -2], stark: ["ジオフロント(セントアーク)", 28.67, -19.73], gulf: ["セントアーク湾", 29.18, -19.56],
+    mega: ["メガフロート(ロッキー島沖)", 5.42, -1.49], space: ["大気圏外(コモナ上空)", -16.01, -12.99]
+  };
+  const M = {
+    "01": ["Awakening", "expo"], "02": ["Bravado", "waia"], "03": ["Enter Dision", "chopin"], "04": ["Paper Tiger", "rocky"],
+    "05": ["Broken Truce", "waia"], "06": ["Ghosts of the Past", "hatties"], "07": ["No Clearance", "expo"], "08": ["Fragile Cargo", "axel"],
+    "09": ["Scylla and Charybdis", "lambert"], "10": ["Fates Intertwined", "white"], "11": ["Reaching for Stars", "comona"],
+    "12": ["One-Way Ticket", "sandbury"], "13": ["Bug Hunt", "chopin"], "14": ["Pawns in the Game", "expo"], "15": ["Damage Control", "edwards"],
+    "16": ["Broken Wings", "north"], "17": ["Sphyrna", "expo"], "18": ["A Canopy of Stars", "expo"], "19": ["Soldier of Fortune", "waia"],
+    "20": ["Megafloat", "rocky"], "21": ["Target Acquisition", "expo"], "22": ["Partners", "scofield"], "23": ["Tainted Peace", "lambert"],
+    "24": ["Stratosphere", "white"], "25": ["Welcoming Committee", "comona"], "26": ["Technology Transfer", "comona"],
+    "27": ["Claustrophobia", "amber"], "28": ["Dilemma", "petrol"], "29": ["Betrayal", "eusian"], "30": ["Heart of the Serpent", "eusian"],
+    "31": ["Geofront Attack", "stark"], "32": ["Casualties of War", "edwards"], "33": ["Geopelia", "edwards"], "34": ["The Orientation", "edwards"],
+    "35": ["Liquidation", "mega"], "36": ["Archnemesis", "expo"], "37": ["Memory Error", "rocky"], "38": ["Electrosphere", "rocky"],
+    "39": ["Power for Life", "white"], "40": ["Guardian Angel", "comona"], "41": ["Zero Gravity", "space"], "42": ["The Prize", "eusian"],
+    "43": ["Utopian Dreams", "white"], "44": ["Reality Distortion", "expo"], "45": ["Counterrevolution", "eusian"], "46": ["Pursuit", "stark"],
+    "47": ["Self Awareness", "edwards"], "48": ["Resistance", "edwards"], "49": ["Radio Silence", "gulf"], "50": ["Revenge", "gulf"],
+    "51": ["Tunnel Vision", "stark"], "52": ["Sole Survivor", "stark"]
+  };
+  const run = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => String(a + i).padStart(2, "0"));
+  const start = run(1, 9), gr = run(1, 4).concat(run(19, 28)), neu = start.concat(run(39, 43));
+  const ROUTES = [
+    ["upeo", "UPEO", "UPEO エンド", "#59c8ff", start.concat(run(10, 18))],
+    ["neucom", "ニューコム", "ニューコム エンド", "#ffd24d", neu.concat(run(48, 52))],
+    ["ouro2", "ウロボロス", "ウロボロス エンド(ニューコム経由)", "#8dffb4", neu.concat(run(44, 47))],
+    ["general", "ゼネラル", "ゼネラル エンド", "#ff6a50", gr.concat(run(29, 33))],
+    ["ouro1", "ウロボロス", "ウロボロス エンド(ゼネラル経由)", "#c37bff", gr.concat(run(34, 38))]
+  ];
+  return ROUTES.map(([key, side, end, color, ns]) => ({
+    id: "ac3-" + key, no: "3", title: "ACE COMBAT 3", sub: "electrosphere — " + end,
+    ace: "NEMO", unit: side + " 側で戦い抜いたシミュレーション", war: end, span: "2040", color, craft: "R-101 デルフィナス #1", shape: "r101",
+    missions: ns.map((n) => { const [t, k] = M[n], [loc, lat, lon, fixed] = L[k]; return fixed ? { n, t, d: "2040", loc, lat, lon, fixed: true } : { n, t, d: "2040", loc, lat, lon, approx: true }; })
+  }));
+})();
