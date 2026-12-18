@@ -36,7 +36,7 @@
     R[g.id] = { g, cum, km: cum[cum.length - 1] };
   });
   const aces = ORDER.map((id) => R[id]);
-  const [second, longest] = [...aces].sort((a, b) => a.km - b.km).slice(-2);
+  const longest = [...aces].sort((a, b) => a.km - b.km).at(-1);
   // distance flown -> mission position (index + fraction); skips missions at the same spot
   function posAt(r, km) {
     if (km >= r.km) return r.g.main.length - 1;
@@ -459,8 +459,8 @@
       if (inside) { e[3].style.left = "auto"; e[3].style.right = `calc(${100 - X0 - x}% + 2.4 * var(--u))`; e[3].style.transformOrigin = "100% 50%"; }
       else e[3].style.right = "auto";
       if (g.shape === "f14") {
-        const tb = T0 + TR * Math.pow(second.km / longest.km, 1 / 1.6); // alone in front from here
-        const sw = ramp(u, tb, tb + 1) * (1 - ramp(u, T0 + TR - 1, T0 + TR));
+        // the bars keep speeding up, so fold the wings as it gathers speed and open them once it stops
+        const sw = ramp(u, T0 + TR * 0.2, T0 + TR * 0.55) * (1 - ramp(since, 0, 0.5));
         e[2].querySelectorAll(".pl-edge, .pl-body").forEach((pa) => pa.setAttribute("d", planeD("f14", sw)));
       }
     });
