@@ -530,18 +530,20 @@
     const res = SHORT < 0 && await fetch("bgm/mix.m4a", { cache: "no-cache" });
     if (res && res.ok) { audio.src = URL.createObjectURL(await res.blob()); sound = true; }
   } catch (e) {}
-  // On the web there is no soundtrack: start by itself, at the end of the title, instead of on a black screen.
+  // On the web there is no soundtrack, and the flights can be watched on the map itself:
+  // play only the bar race and the summary, starting by itself and stopping on the summary.
   const web = !sound && !opt.has("export"), touch = matchMedia("(pointer: coarse)").matches;
-  if (web && SHORT < 0 && !opt.has("t")) t = 22;
+  let lo = 0, hi = TIME;
+  if (web && SHORT < 0) { lo = RACE_AT + 0.35; hi = LAP_AT - 0.35; t = opt.has("t") ? clamp(t, lo, hi) : lo; }
   const go = document.createElement("div");
   go.id = "c-go"; go.innerHTML = "<div>&#9654; " + (touch ? "タップで再生<br><small style='font-size:.6em;color:#9fc4d8'>スマホは横向きがおすすめです" : "クリックで再生<br><small style='font-size:.6em;color:#9fc4d8'>Space・クリック: 再生と停止 / ← →: 5秒 / Home: 最初から / F11: 全画面") + "</small></div>";
   if (!opt.has("export")) document.body.appendChild(go);
   function play(on) {
-    playing = on; go.style.display = on || (!web && t > 0) ? "none" : "";
+    playing = on; go.style.display = on || (!web && t > 0) || (web && t >= hi) ? "none" : ""; // keep the summary clear
     if (!sound) return;
     if (on) { audio.currentTime = t; audio.play().catch(() => {}); } else audio.pause();
   }
-  function jump(x) { t = clamp(x, 0, TIME); if (sound) audio.currentTime = t; frame(t); }
+  function jump(x) { t = clamp(x, lo, hi); if (sound) audio.currentTime = t; frame(t); }
   if (web) {
     el.song.style.visibility = "hidden"; // names the music, so it needs the music
     const back = document.createElement("a");
@@ -549,12 +551,12 @@
     back.onclick = (e) => e.stopPropagation();
     document.body.appendChild(back);
   }
-  addEventListener("click", () => { if (t >= TIME) t = 0; play(!playing); });
+  addEventListener("click", () => { if (t >= hi) jump(lo); play(!playing); });
   addEventListener("keydown", (e) => {
-    if (e.code === "Space") { e.preventDefault(); if (t >= TIME) t = 0; play(!playing); }
+    if (e.code === "Space") { e.preventDefault(); if (t >= hi) jump(lo); play(!playing); }
     else if (e.code === "ArrowLeft") jump(t - 5);
     else if (e.code === "ArrowRight") jump(t + 5);
-    else if (e.code === "Home") jump(0);
+    else if (e.code === "Home") jump(lo);
   });
   addEventListener("resize", () => { frame(t); });
   frame(t);
@@ -571,7 +573,7 @@
         if (Math.abs(d) > 0.4) { t += d; drift = 0; }
         else { drift += (d - drift) * Math.min(dt, 1); t += clamp(drift * 0.2, -0.02, 0.02) * dt; }
       }
-      if (t >= TIME) { t = TIME; play(false); }
+      if (t >= hi) { t = hi; play(false); }
       frame(t);
     }
     requestAnimationFrame(loop);
