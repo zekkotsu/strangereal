@@ -1,6 +1,8 @@
 // Strangereal ace flight records.
 // lat/lon: degrees (north / east positive, west negative). Source: acecombat.wiki.gg (read 2026-11-10).
 // approx: true  -> the wiki gives no usable coordinates; position estimated from its description.
+// ACX: the game gives no mission dates (only Oct-Dec 2020) and the wiki has lat/lon for four places;
+//      the rest were placed from the wiki's descriptions, then every point was hand-adjusted on the map (?edit), 2026-12-18.
 // AC8: positions not on the wiki were read off the in-game Free Flight map (about +-2 deg), 2026-12-07.
 // alt: true     -> branch mission (not on the main route line).
 // craft / shape  -> package (cover art) aircraft and the key of its silhouette in index.html.
@@ -136,6 +138,42 @@ window.GAMES = [
       { n: "18", t: "Lost Kingdom", d: "2019.10.24", loc: "シラージ城", lat: 12.76, lon: -56.63 },
       { n: "19", t: "Lighthouse", d: "2019.10.31", loc: "ガンター湾(軌道エレベーター)", lat: 2.3, lon: -56.07 },
       { n: "20", t: "Dark Blue", d: "2019.11.01", loc: "ガンター湾(軌道エレベーター)", lat: 2.3, lon: -56.07 }
+    ]
+  },
+  {
+    id: "acx", no: "X", title: "ACE COMBAT X", sub: "Skies of Deception",
+    ace: "GRYPHUS 1", unit: "オーレリア空軍 グリフィス隊 1番機", war: "オーレリア戦争", span: "2020", color: "#ff7ad9", craft: "F-22A", shape: "f22",
+    missions: [
+      { n: "01", t: "Skies of Deception", d: "2020", loc: "オーブリー岬(オーブリー空軍基地)", lat: -43.77, lon: 176.45, approx: true },
+      { n: "02", t: "Out of the Fire", d: "2020", loc: "プナ平原", lat: -46.92, lon: 177.91, approx: true },
+      { n: "03A", t: "Prelude", d: "2020", loc: "パターソン港", lat: -50.48, lon: 176.92, approx: true },
+      { n: "03B", t: "Captive City", d: "2020", loc: "パターソン港", lat: -50.48, lon: 176.92, approx: true, alt: true },
+      { n: "04A", t: "Last Line of Defense", d: "2020", loc: "キングスヒル", lat: -49.19, lon: -179.86, approx: true },
+      { n: "04B", t: "False Target", d: "2020", loc: "キングスヒル", lat: -49.19, lon: -179.86, approx: true, alt: true },
+      { n: "05A", t: "Rolling Thunder", d: "2020", loc: "スタンド渓谷", lat: -50.34, lon: -173.41, approx: true },
+      { n: "05B", t: "Pinned Down", d: "2020", loc: "スタンド渓谷", lat: -50.34, lon: -173.41, approx: true, alt: true },
+      { n: "06A", t: "The Midnight Sun", d: "2020", loc: "ターミナス島", lat: -53.88, lon: -171.44 },
+      { n: "06B", t: "Ice Bound", d: "2020", loc: "ターミナス島", lat: -53.88, lon: -171.44, alt: true },
+      { n: "07A", t: "Standoff in the Skies I", d: "2020", loc: "サンタエルバ", lat: -49.29, lon: -167.51, approx: true },
+      { n: "07B", t: "Standoff in the Skies II", d: "2020", loc: "サンタエルバ", lat: -49.29, lon: -167.51, approx: true, alt: true },
+      { n: "07C", t: "Time Limit", d: "2020", loc: "サンタエルバ", lat: -49.29, lon: -167.51, approx: true, alt: true },
+      { n: "08A", t: "Striking Point", d: "2020", loc: "カラナ平原", lat: -46.96, lon: -170.73, approx: true },
+      { n: "08B", t: "The Wasteland", d: "2020", loc: "カラナ平原", lat: -46.96, lon: -170.73, approx: true, alt: true },
+      { n: "09A", t: "Blitz", d: "2020", loc: "サチャナ空軍基地", lat: -45.45, lon: -168.24, approx: true },
+      { n: "09B", t: "A Diversion", d: "2020", loc: "サチャナ空軍基地", lat: -45.45, lon: -168.24, approx: true, alt: true },
+      { n: "10A", t: "Joint Operation", d: "2020", loc: "モンテブリーズ工業地帯", lat: -41.18, lon: -171.76, approx: true },
+      { n: "10B", t: "Break In", d: "2020", loc: "モンテブリーズ工業地帯", lat: -41.18, lon: -171.76, approx: true, alt: true },
+      { n: "11A", t: "In Pursuit I", d: "2020", loc: "ネベラ山", lat: -41.64, lon: -168.67, approx: true },
+      { n: "11B", t: "In Pursuit II", d: "2020", loc: "ネベラ山", lat: -41.64, lon: -168.67, approx: true, alt: true },
+      { n: "12A", t: "Gaiuss Tower", d: "2020.12", loc: "首都グリスウォール", lat: -39.75, lon: -163.73 },
+      { n: "12B", t: "Atmos Ring", d: "2020.12", loc: "首都グリスウォール", lat: -39.75, lon: -163.73, alt: true },
+      { n: "12C", t: "Wild Card", d: "2020.12", loc: "首都グリスウォール", lat: -39.75, lon: -163.73, alt: true },
+      { n: "13A", t: "Alect Squadron", d: "2020.12", loc: "ダナーン海峡", lat: -40.44, lon: -157.42, approx: true },
+      { n: "13B", t: "Armada", d: "2020.12", loc: "ダナーン海峡", lat: -40.44, lon: -157.42, approx: true, alt: true },
+      { n: "14A", t: "Fire Storm", d: "2020.12", loc: "コバルト洞窟", lat: -45.51, lon: -158.33 },
+      { n: "14B", t: "Offline", d: "2020.12", loc: "コバルト洞窟", lat: -45.51, lon: -158.33, alt: true },
+      { n: "15A", t: "End of Deception I", d: "2020.12", loc: "セントリー島(アーケロン要塞)", lat: -46.19, lon: -153.2 },
+      { n: "15B", t: "End of Deception II", d: "2020.12", loc: "セントリー島(アーケロン要塞)", lat: -46.19, lon: -153.2, alt: true }
     ]
   },
   {

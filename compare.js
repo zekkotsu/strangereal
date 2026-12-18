@@ -35,7 +35,10 @@
     for (let i = 1; i < g.main.length; i++) cum.push(cum[i - 1] + legKm(g.main[i - 1], g.main[i]));
     R[g.id] = { g, cum, km: cum[cum.length - 1] };
   });
-  const aces = ORDER.map((id) => R[id]);
+  // the flights (and the exported video) are the six of the published movie; the web page also races Ace Combat X
+  const fly = ORDER.map((id) => R[id]);
+  const RACERS = opt.has("export") || SHORT >= 0 ? ORDER : ["ac04", "ac5", "zero", "acx", "ac6", "ac7", "ac8"];
+  const aces = RACERS.map((id) => R[id]);
   const longest = [...aces].sort((a, b) => a.km - b.km).at(-1);
   // distance flown -> mission position (index + fraction); skips missions at the same spot
   function posAt(r, km) {
@@ -127,6 +130,9 @@
     #c-end { left: 0; right: 0; top: 24%; text-align: center; }
     #c-end .a { font-size: calc(2.4 * var(--u)); letter-spacing: .3em; font-weight: 700; }
     #c-end .row { display: flex; justify-content: center; gap: calc(1.2 * var(--u)); margin-top: calc(4 * var(--u)); }
+    #c-end .row:has(> :nth-child(7)) { gap: calc(.6 * var(--u)); }
+    #c-end .row:has(> :nth-child(7)) .one { width: calc(12.2 * var(--u)); }
+    #c-end .row:has(> :nth-child(7)) .one b { font-size: calc(1.9 * var(--u)); white-space: nowrap; }
     #c-end .one { width: calc(13.5 * var(--u)); display: grid; justify-items: center; }
     #c-end .one svg { width: calc(7.5 * var(--u)); height: calc(7.5 * var(--u)); }
     #c-end .one b { font-size: calc(2.1 * var(--u)); letter-spacing: .08em; margin-top: calc(.8 * var(--u)); }
@@ -181,7 +187,7 @@
     <div id="c-end"><div class="a">それぞれのミッション間の移動距離</div>
       <div class="row">${aces.map(({ g }) => `<div class="one">${jet(g)}<b style="color:${g.color}">${tag(g)}</b><span>${fmt(R[g.id].km)}<small> km</small></span><i>地球 ${(R[g.id].km / EARTH).toFixed(1)} 周</i></div>`).join("")}</div>
      <div class="d">ミッション地点を順番に最短距離で結んだ合計(基地への帰還や作戦中の移動は含まない)<br>ストレンジリアルの大きさは地球と同じと仮定</div></div>
-    <div id="c-lap" class="sc">${aces.map(({ g }, i) => `<div class="p" style="--c:${g.color};top:${22 + (i % 3) * 21}%;${i < 3 ? "left:3.5%" : "right:3.5%;text-align:right"}"><b>${tag(g)}</b><i>${g.title} ${g.sub}</i></div>`).join("")}</div>
+    <div id="c-lap" class="sc">${aces.map(({ g }, i, all) => { const h = Math.ceil(all.length / 2); return `<div class="p" style="--c:${g.color};top:${22 + (i % h) * 42 / (h - 1)}%;${i < h ? "left:3.5%" : "right:3.5%;text-align:right"}"><b>${tag(g)}</b><i>${g.title} ${g.sub}</i></div>`; }).join("")}</div>
     <div id="c-notice" class="sc"><div><b>注意</b>距離はミッションの地点どうしを直接結んだもので、空母や基地の中継は含めていません<br>地図上の位置は、おおよそのものです</div></div>
     <div id="c-black"></div><div id="c-line"></div>`;
   document.body.appendChild(root);
@@ -245,7 +251,7 @@
     for (let i = 0; i < 30; i++) { const m = (a + b) / 2; if (r.km * flown(m, e) < km) a = m; else b = m; }
     return (a + b) / 2;
   }
-  aces.forEach((r, n) => {
+  fly.forEach((r, n) => {
     const e = LAND[n];
     r.hit = r.cum.map((km, i) => (i ? timeAt(r, km, e) : 2.2)); // arrival at each mission
     // when each mission's name comes up
@@ -381,7 +387,7 @@
     set(q("#c-mis .n"), "MISSION " + m.n); set(q("#c-mis .t"), m.t); set(q("#c-mis .l"), `${m.d}  ${m.loc}`);
     if (SHORT >= 0) op2(q("#c-more"), lit(u - e - 0.7));
     // aces already flown; the current one joins when it lands
-    const list = aces.slice(0, n + (done ? 1 : 0));
+    const list = fly.slice(0, n + (done ? 1 : 0));
     const key = list.map((x) => x.g.id).join();
     if (key !== boardKey) {
       boardKey = key;
@@ -436,7 +442,8 @@
     });
     rows.forEach((w) => {
       const g = w.r.g, km = Math.min(lead, w.r.km), fin = lead >= w.r.km;
-      w.e.style.top = 18.5 + w.i * 12 + "%";
+      const step = 60 / (rows.length - 1); // the six rows were 12% apart
+      w.e.style.top = 18.5 + w.i * step + "%"; w.e.style.height = Math.min(10.5, step * 0.875) + "%";
       w.e.style.opacity = lit(u - 0.4 - w.i * 0.14);
       const x = km / axis * XW, e = w.e.children;
       e[1].style.width = x + "%";
@@ -496,7 +503,7 @@
       q("#c-shot i").style.transform = `scale(${1.02 + 0.06 * t / NOTICE})`; // slowly closing in
     }
     else if (sc === "intro") intro(t - NOTICE);
-    else if (sc === "flight") flight(aces[n], t - START[n], n);
+    else if (sc === "flight") flight(fly[n], t - START[n], n);
     else if (sc === "lap") lap(t - LAP_AT);
     else race(tr);
     // at every cut a line of light runs down the screen, drawing black over the old scene,
@@ -515,7 +522,7 @@
     if (sc !== "flight") aces.forEach((r) => (r.g.g3.group.visible = sc !== "intro"));
     globeFrame(0);
     // these need the camera where this frame has put it
-    if (sc === "flight") { heading(aces[n], t - START[n], LAND[n]); flightFx(aces[n], t - START[n], LAND[n]); }
+    if (sc === "flight") { heading(fly[n], t - START[n], LAND[n]); flightFx(fly[n], t - START[n], LAND[n]); }
   }
 
   // ---------- playback ----------
