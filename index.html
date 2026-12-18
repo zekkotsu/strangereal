@@ -335,7 +335,8 @@
   document.querySelector("#left h1").addEventListener("click", (e) => { if (e.detail === 3) location.href = ES ? "./" : "?electrosphere"; });
   if (ES) {
     document.body.classList.add("es");
-    document.title = "STRANGEREAL // ELECTROSPHERE";
+    document.title = "ACE COMBAT 3 // ELECTROSPHERE";
+    document.querySelector("#left h1").textContent = "ACE COMBAT 3";
     document.querySelector("#left .tag").textContent = "ELECTROSPHERE";
     const go = document.querySelector(".about .go");
     go.href = "./"; go.textContent = "\u25C0 通常の表示に戻る";
