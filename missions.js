@@ -45,7 +45,7 @@ window.GAMES = [
       { n: "08", t: "Shattered Skies", d: "2004.12.31", loc: "コモナ諸島", lat: -17.43, lon: -16.57 },
       { n: "09", t: "Operation Bunker Shot", d: "2005.01.24", loc: "ハレ/クラウン/カランダ海岸", lat: -11.2, lon: -27.4 },
       { n: "10", t: "Tango Line", d: "2005.02.28", loc: "イスタス要塞", lat: -8.72, lon: -31.62 },
-      { n: "11", t: "Escort", d: "2005.03.14", loc: "ショパンブルク北方", lat: 3.87, lon: -41.99 },
+      { n: "11", t: "Escort", d: "2005.03.14", loc: "チョピンブルグ北方", lat: 3.87, lon: -41.99 },
       { n: "12", t: "Stonehenge Offensive", d: "2005.04.02", loc: "ハッティーズ砂漠(ストーンヘンジ)", lat: 9.35, lon: -49.49 },
       { n: "13", t: "Safe Return", d: "2005.05.07", loc: "ノーム幽谷", lat: 15.44, lon: -46.33 },
       { n: "14", t: "Breaking Arrows", d: "2005.06.18", loc: "アイスクリーク", lat: 34.57, lon: -30.87 },
@@ -120,7 +120,7 @@ window.GAMES = [
     missions: [
       { n: "01", t: "Charge Assault", d: "2019.05.15", loc: "フォートグレイス島", lat: -8.91, lon: -8.72 },
       { n: "02", t: "Charge the Enemy", d: "2019.05.17", loc: "スクフィールズ高原", lat: -7.46, lon: -28.84 },
-      { n: "03", t: "Two-pronged Strategy", d: "2019.05.30", loc: "ショパンブルク", lat: -0.47, lon: -45.57 },
+      { n: "03", t: "Two-pronged Strategy", d: "2019.05.30", loc: "チョピンブルグ", lat: -0.47, lon: -45.57 },
       { n: "04", t: "Rescue", d: "2019.06.06", loc: "ガンター湾(軌道エレベーター)", lat: 2.3, lon: -56.07 },
       { n: "05", t: "444", d: "2019.07.01", loc: "ザップランド(第444航空基地)", lat: -2.95, lon: -21.79 },
       { n: "06", t: "Long Day", d: "2019.07.04", loc: "ロカ・ロハ", lat: 2.4, lon: -30.56 },
@@ -224,7 +224,7 @@ window.GAMES = [
 window.ELECTRO = (() => {
   // [name, lat, lon, fixed]: fixed = the same place in another game, whose position is used as is
   const L = {
-    expo: ["エキスポシティ", 9.29, -16.53, 1], waia: ["ワイアポロ山脈", 12.78, -26.06, 1], chopin: ["ショパンブルク", -0.47, -45.57, 1],
+    expo: ["エキスポシティ", 9.29, -16.53, 1], waia: ["ワイアポロ山脈", 12.78, -26.06, 1], chopin: ["チョピンブルグ", -0.47, -45.57, 1],
     rocky: ["ロッキー島", 5.95, -5.51, 1], hatties: ["ハッティーズ渓谷(ストーンヘンジ付近)", 9.31, -49.53, 1], axel: ["アクセル湾", -1.27, -53.83],
     lambert: ["ランバート山脈", 28.04, -65.23], white: ["ホワイトバレー", 33.1, -35.5, 1], comona: ["コモナ諸島", -17.43, -16.57, 1],
     sandbury: ["サンドベリー砂漠", 17.51, -39.9], edwards: ["ポートエドワーズ", 21.26, -21.08], north: ["ノースポイント", 30.5, -6.5],
