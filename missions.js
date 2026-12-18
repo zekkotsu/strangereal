@@ -256,8 +256,7 @@ window.GAMES = [
 ];
 
 // ACE COMBAT 3 electrosphere (Japanese version): a hidden page (index.html?electrosphere).
-// Nemo is an AI and the whole war is a simulation, so these routes are kept out of GAMES:
-// no tour, no distance race. Mission list: acecombat.wiki.gg "Missions (Japan)" (read 2026-12-18).
+// All five routes are here; one of them is also in GAMES (see the end of the file). Mission list: acecombat.wiki.gg "Missions (Japan)" (read 2026-12-18).
 // Places that the other games already have keep those positions; the rest were read off the briefing
 // images and hand-placed with ?electrosphere&edit (2026-12-18). North Point and the open sea east of
 // Usea have nothing more to go on and stay where they were first put.
@@ -305,3 +304,11 @@ window.ELECTRO = (() => {
     missions: ns.map((n) => { const [t, k] = M[n], [loc, lat, lon, fixed] = L[k]; return fixed ? { n, t, d: "2040", loc, lat, lon, fixed: true } : { n, t, d: "2040", loc, lat, lon, approx: true }; })
   }));
 })();
+
+// The longest of the five routes also stands for ACE COMBAT 3 on the main page and in the distance race.
+// It is built from the hidden page's route, so a place moved there moves here too.
+window.GAMES.push((({ missions, craft, shape }) => ({
+  id: "ac3", no: "3", title: "ACE COMBAT 3", sub: "electrosphere<br>5つの結末のうち、いちばん長くなったルート",
+  ace: "NEMO", unit: "UPEO → ニューコム → ウロボロス", war: "企業間戦争", span: "2040", color: "#ece5d8", craft, craftIs: "象徴の機体", shape,
+  missions: missions.map((m) => ({ ...m }))
+}))(window.ELECTRO.find((g) => g.id === "ac3-ouro2")));

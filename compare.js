@@ -35,9 +35,9 @@
     for (let i = 1; i < g.main.length; i++) cum.push(cum[i - 1] + legKm(g.main[i - 1], g.main[i]));
     R[g.id] = { g, cum, km: cum[cum.length - 1] };
   });
-  // the flights (and the exported video) are the six of the published movie; the web page also races Ace Combat X and 3D
+  // the flights (and the exported video) are the six of the published movie; the web page also races Ace Combat 3, X and 3D
   const fly = ORDER.map((id) => R[id]);
-  const RACERS = opt.has("export") || SHORT >= 0 ? ORDER : ["ac04", "ac5", "zero", "acx", "ac6", "ac3d", "ac7", "ac8"];
+  const RACERS = opt.has("export") || SHORT >= 0 ? ORDER : ["ac3", "ac04", "ac5", "zero", "acx", "ac6", "ac3d", "ac7", "ac8"];
   const aces = RACERS.map((id) => R[id]);
   const longest = [...aces].sort((a, b) => a.km - b.km).at(-1);
   // distance flown -> mission position (index + fraction); skips missions at the same spot
@@ -141,6 +141,13 @@
     #c-end .row:has(> :nth-child(8)) .one { width: calc(11.6 * var(--u)); }
     #c-end .row:has(> :nth-child(8)) .one b { font-size: calc(1.75 * var(--u)); }
     #c-end .row:has(> :nth-child(8)) .one span { font-size: calc(2.3 * var(--u)); white-space: nowrap; }
+    #c-end .row:has(> :nth-child(9)) { gap: calc(.3 * var(--u)); }
+    #c-end .row:has(> :nth-child(9)) .one { width: calc(10.5 * var(--u)); }
+    #c-end .row:has(> :nth-child(9)) .one b { font-size: calc(1.6 * var(--u)); }
+    #c-end .row:has(> :nth-child(9)) .one span { font-size: calc(2.05 * var(--u)); }
+    #c-end .row:has(> :nth-child(9)) .one b { margin-top: calc(1.6 * var(--u)); }
+    ${aces.length > 8 ? `#c-race .nm b { font-size: calc(2.1 * var(--u)); } #c-race .nm i { font-size: calc(1.2 * var(--u)); }
+    #c-race .pl { width: calc(4.7 * var(--u)); height: calc(4.7 * var(--u)); }` : ""}
     #c-end .one small { font-size: .55em; }
     #c-end .one i { font-style: normal; font-size: calc(1.3 * var(--u)); color: #9fc4d8; }
     #c-end .d { font-size: calc(1.2 * var(--u)); color: #9fc4d8; margin-top: calc(3 * var(--u)); letter-spacing: .08em; line-height: 1.8; }
@@ -190,7 +197,7 @@
       ${aces.map(({ g }) => `<div class="rw" data-id="${g.id}" style="--c:${g.color}"><div class="nm"><b>${tag(g)}</b><i>${g.title}</i></div><div class="bar"></div><div class="pl">${jet(g)}<svg class="lk" viewBox="-57 -57 114 114"><path d="M-50-34V-50H-34M34-50H50V-34M50 34V50H34M-34 50H-50V34"/></svg></div><div class="val"></div></div>`).join("")}</div>
     <div id="c-end"><div class="a">それぞれのミッション間の移動距離</div>
       <div class="row">${aces.map(({ g }) => `<div class="one">${jet(g)}<b style="color:${g.color}">${tag(g)}</b><span>${fmt(R[g.id].km)}<small> km</small></span><i>地球 ${(R[g.id].km / EARTH).toFixed(1)} 周</i></div>`).join("")}</div>
-     <div class="d">ミッション地点を順番に最短距離で結んだ合計(基地への帰還や作戦中の移動は含まない)<br>ストレンジリアルの大きさは地球と同じと仮定</div></div>
+     <div class="d">ミッション地点を順番に最短距離で結んだ合計(基地への帰還や作戦中の移動は含まない)<br>ストレンジリアルの大きさは地球と同じと仮定${R.ac3 && aces.includes(R.ac3) ? "<br>3は5つの結末のうち、いちばん長くなったルート" : ""}</div></div>
     <div id="c-lap" class="sc">${aces.map(({ g }, i, all) => { const h = Math.ceil(all.length / 2); return `<div class="p" style="--c:${g.color};top:${22 + (i % h) * 42 / (h - 1)}%;${i < h ? "left:3.5%" : "right:3.5%;text-align:right"}"><b>${tag(g)}</b><i>${g.title} ${g.sub}</i></div>`; }).join("")}</div>
     <div id="c-notice" class="sc"><div><b>注意</b>距離はミッションの地点どうしを直接結んだもので、空母や基地の中継は含めていません<br>地図上の位置は、おおよそのものです</div></div>
     <div id="c-black"></div><div id="c-line"></div>`;
@@ -372,7 +379,7 @@
     root.style.setProperty("--c", g.color); $("gplane").style.setProperty("--c", g.color);
     el.card.style.setProperty("--k", out3((u - 0.35) / 0.35));
     q("#c-card .g").style.opacity = lit(u - 0.6); q("#c-card .n").style.opacity = lit(u - 0.75); q("#c-card .w").style.opacity = lit(u - 0.95);
-    set(q("#c-card .g"), `${g.title}  ${g.sub}`); if (cardOf !== g) { cardOf = g; q("#c-card .n").innerHTML = tag(g); }
+    set(q("#c-card .g"), `${g.title}  ${g.sub.replace("<br>", " ")}`); if (cardOf !== g) { cardOf = g; q("#c-card .n").innerHTML = tag(g); }
     set(q("#c-card .w"), `${KANA[g.id]} / ${g.war} ${g.span} / ${g.craft}`);
     el.song.style.opacity = lit(u - 1.25);
     set(el.song, "♪ " + SONG[g.id]);

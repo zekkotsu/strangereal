@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>STRANGEREAL // ACE FLIGHT RECORD</title>
-<meta name="description" content="エースコンバット歴代主人公8人の軌跡を、ストレンジリアルの地図と地球儀でたどる非公式のファンページ(ネタバレあり)">
+<meta name="description" content="エースコンバット歴代主人公9人の軌跡を、ストレンジリアルの地図と地球儀でたどる非公式のファンページ(ネタバレあり)">
 <meta property="og:title" content="STRANGEREAL // ACE FLIGHT RECORD">
-<meta property="og:description" content="エースコンバット歴代主人公8人の軌跡を、地図と地球儀でたどる非公式のファンページ(ネタバレあり)">
+<meta property="og:description" content="エースコンバット歴代主人公9人の軌跡を、地図と地球儀でたどる非公式のファンページ(ネタバレあり)">
 <style>
   :root {
     --bg: #03070e;
@@ -218,7 +218,7 @@
   #tip .ms span { color: var(--dim); }
   #tip .ap { color: var(--dim); font-size: 10.5px; margin-top: 3px; }
 
-  /* a low desktop window: eight cards and the notes still fit */
+  /* a low desktop window: nine cards and the notes still fit */
   @media (min-width: 901px) and (max-height: 900px) {
     #left { padding-top: 10px; padding-bottom: 8px; }
     .tag { margin-bottom: 8px; }
@@ -821,7 +821,7 @@
   function buildCards() {
     const all = document.createElement("button");
     all.className = "card all";
-    all.innerHTML = `<div class="no">ALL</div><div><div class="ace">全軌跡 / 通し再生</div><div class="meta">${ES ? "5つの結末" : "1995 → 2030 年代順"}</div></div>`;
+    all.innerHTML = `<div class="no">ALL</div><div><div class="ace">全軌跡 / 通し再生</div><div class="meta">${ES ? "5つの結末" : "1995 → 2040 年代順"}</div></div>`;
     all.onclick = () => select(null, false);
     all.ondblclick = () => startTour();
     cards.appendChild(all);
@@ -843,7 +843,7 @@
       $("gs").textContent = ES ? "シミュレーションの中の、5つの結末" : `${games.length}つの戦争、${games.length}人のエースの軌跡`;
       const d = document.createElement("div"); d.className = "legend";
       d.innerHTML = games.map((g) => `<div><i style="background:${g.color}"></i><b>${g.label || g.ace}</b> — ${g.title}<br><span style="margin-left:30px">${g.war} ${g.span} / ${g.main.length}ミッション</span></div>`).join("") +
-        (ES ? `<div style="margin-top:10px">ネモは人工知能で、この戦争はすべてシミュレーションの中の出来事です。だから移動距離の比較には入れていません。<br>左のルートを選ぶと軌跡を再生します。位置はブリーフィングからのおおよそです。</div>`
+        (ES ? `<div style="margin-top:10px">ネモは人工知能で、この戦争はすべてシミュレーションの中の出来事です。通常の表示と移動距離の比較には、いちばん長くなった3番のルートだけを入れています。<br>左のルートを選ぶと軌跡を再生します。位置はブリーフィングからのおおよそです。</div>`
           : `<div style="margin-top:10px">左の作品を選ぶと軌跡を再生します。再生ボタンで年代順の通し再生。</div>`);
       list.appendChild(d);
       return;
