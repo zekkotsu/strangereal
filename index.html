@@ -809,7 +809,7 @@
     games.forEach((g) => {
       const b = document.createElement("button");
       b.className = "card"; b.style.setProperty("--c", g.color);
-      b.innerHTML = `<div class="no">${g.no}</div><div><div class="ace">${g.ace}</div><div class="meta">${g.war} / ${g.span}</div></div>`;
+      b.innerHTML = `<div class="no">${g.no}</div><div><div class="ace">${g.label || g.ace}</div><div class="meta">${g.war} / ${g.span}</div></div>`;
       b.onclick = () => select(g, true);
       g.card = b; cards.appendChild(b);
     });
@@ -823,7 +823,7 @@
       $("gt").textContent = "ALL ACES";
       $("gs").textContent = ES ? "シミュレーションの中の、5つの結末" : `${games.length}つの戦争、${games.length}人のエースの軌跡`;
       const d = document.createElement("div"); d.className = "legend";
-      d.innerHTML = games.map((g) => `<div><i style="background:${g.color}"></i><b>${g.ace}</b> — ${g.title}<br><span style="margin-left:30px">${g.war} ${g.span} / ${g.main.length}ミッション</span></div>`).join("") +
+      d.innerHTML = games.map((g) => `<div><i style="background:${g.color}"></i><b>${g.label || g.ace}</b> — ${g.title}<br><span style="margin-left:30px">${g.war} ${g.span} / ${g.main.length}ミッション</span></div>`).join("") +
         (ES ? `<div style="margin-top:10px">ネモは人工知能で、この戦争はすべてシミュレーションの中の出来事です。だから移動距離の比較には入れていません。<br>左のルートを選ぶと軌跡を再生します。位置はブリーフィングからのおおよそです。</div>`
           : `<div style="margin-top:10px">左の作品を選ぶと軌跡を再生します。再生ボタンで年代順の通し再生。</div>`);
       list.appendChild(d);
@@ -885,7 +885,7 @@
     const locs = [...new Set(n.ms.map((m) => m.loc))].join(" / ");
     tip.innerHTML = `<div class="loc">${locs}</div>` +
       n.ms.map((m) => `<div class="ms"><b>${m.n} ${m.t}</b> <span>${m.d}</span></div>`).join("") +
-      `<div class="ap">${n.g.title} — ${n.g.ace}${n.ms.some((m) => m.approx) ? " / 位置は推定" : ""}</div>`;
+      `<div class="ap">${n.g.title} — ${n.g.label || n.g.ace}${n.ms.some((m) => m.approx) ? " / 位置は推定" : ""}</div>`;
     tip.style.display = "block"; moveTip(e);
   }
   function moveTip(e) {
