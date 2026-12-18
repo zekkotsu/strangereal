@@ -251,12 +251,13 @@ window.ELECTRO = (() => {
   const run = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => String(a + i).padStart(2, "0"));
   const start = run(1, 9), gr = run(1, 4).concat(run(19, 28)), neu = start.concat(run(39, 43));
   const ROUTES = [
-    ["upeo", "UPEO", "UPEO エンド", "#59c8ff", start.concat(run(10, 18))],
-    ["neucom", "ニューコム", "ニューコム エンド", "#ffd24d", neu.concat(run(48, 52))],
-    ["ouro2", "ウロボロス", "ウロボロス エンド(ニューコム経由)", "#8dffb4", neu.concat(run(44, 47))],
-    ["general", "ゼネラル", "ゼネラル エンド", "#ff6a50", gr.concat(run(29, 33))],
-    ["ouro1", "ウロボロス", "ウロボロス エンド(ゼネラル経由)", "#c37bff", gr.concat(run(34, 38))]
+    ["upeo", "UPEO", "UPEO エンド", "#2a7fd4", start.concat(run(10, 18))],
+    ["neucom", "ニューコム", "ニューコム エンド", "#d08a10", neu.concat(run(48, 52))],
+    ["ouro2", "ウロボロス", "ウロボロス エンド(ニューコム経由)", "#2f9e5e", neu.concat(run(44, 47))],
+    ["general", "ゼネラル", "ゼネラル エンド", "#d23c2c", gr.concat(run(29, 33))],
+    ["ouro1", "ウロボロス", "ウロボロス エンド(ゼネラル経由)", "#8a4fd0", gr.concat(run(34, 38))]
   ];
+  // colours are mid-tone so they read on both the black land and the off-white sea of the AC3 map
   return ROUTES.map(([key, side, end, color, ns]) => ({
     id: "ac3-" + key, no: "3", title: "ACE COMBAT 3", sub: "electrosphere — " + end,
     ace: "NEMO", unit: side + " 側で戦い抜いたシミュレーション", war: end, span: "2040", color, craft: "R-101 デルフィナス #1", shape: "r101",
