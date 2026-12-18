@@ -6,7 +6,13 @@
 // AC8: positions not on the wiki were read off the in-game Free Flight map (about +-2 deg), 2026-12-07.
 // AC7 SP1-SP3: the DLC missions, flown between 13 and 14. Dates are from the wiki's pages on the places
 //      (Artiglio Port, Anchorhead, Spring Sea), read 2026-12-19.
+// AC3D: dates and places from the wiki's mission list, positions read off the briefing maps (their grid lines and
+//      terrain are clear) and hand-placed on map_lab/compare.html, 2026-12-19. Amber and Lambert Mountains are wide,
+//      so they differ from AC3 on purpose. AC3's Sandbury Desert and St. Ark bay were moved
+//      to these positions, and its Geofront to the small inlet just east of St. Ark.
+// craftIs      -> what to call that aircraft when it is not the one on the package.
 // alt: true     -> branch mission (not on the main route line).
+// by / from     -> for a branch of several missions: the main mission flown instead, and the mission its line starts from.
 // craft / shape  -> package (cover art) aircraft and the key of its silhouette in index.html.
 window.GAMES = [
   {
@@ -31,6 +37,35 @@ window.GAMES = [
       { n: "16", t: "The Demon of the Round Table", d: "1995.12.31", loc: "エリアB7R「円卓」", lat: 25.13, lon: -124.77 },
       { n: "17", t: "The Valley of Kings", d: "1995.12.31", loc: "アヴァロンダム", lat: 33.42, lon: -124.9 },
       { n: "18", t: "Zero", d: "1995.12.31", loc: "アヴァロンダム", lat: 33.42, lon: -124.9 }
+    ]
+  },
+  {
+    id: "ac3d", no: "3D", title: "ACE COMBAT 3D", sub: "Cross Rumble",
+    ace: "PHOENIX", unit: "スカーフェイス隊 1番機", war: "ユージア大陸紛争", span: "1998", color: "#c8f542", craft: "F-22A", craftIs: "イメージ機", shape: "f22",
+    missions: [
+      { n: "01", t: "Gambit", d: "1998.03.20", loc: "トゥインクル諸島", lat: 10.64, lon: -73.86 },
+      { n: "02", t: "Easy Money", d: "1998.03.31", loc: "ランバート山脈", lat: 22.82, lon: -61.01 },
+      { n: "03", t: "City on Fire", d: "1998.04.05", loc: "アンカーヘッド湾", lat: 10.5, lon: -62.48 },
+      { n: "04", t: "Tin Castle", d: "1998.04.14", loc: "アンバー山脈", lat: 14.84, lon: -55.89 },
+      { n: "05", t: "Opera House", d: "1998.04.14", loc: "ガンター湾", lat: 3.57, lon: -53.3, alt: true },
+      { n: "06", t: "Hunting Season", d: "1998.04.29", loc: "ペイトン海峡", lat: 2.81, lon: -17.55 },
+      { n: "07", t: "Midnight Assassin", d: "1998.05.10", loc: "メリトン高地", lat: 22, lon: -48.99 },
+      { n: "08", t: "Rising High", d: "1998.05.22", loc: "アンバー山脈", lat: 14.84, lon: -55.89 },
+      { n: "09", t: "Acid Rain", d: "1998.05.22", loc: "アンカーヘッド湾", lat: 10.5, lon: -62.48, alt: true },
+      { n: "10", t: "Cuckoo's Nest", d: "1998.06.01", loc: "チョピンブルグ", lat: 1.16, lon: -41.63 },
+      { n: "11", t: "Groupies", d: "1998.06.22", loc: "ランバート山脈", lat: 22.82, lon: -61.01 },
+      { n: "12", t: "Seagull", d: "1998.07.07", loc: "スカリー諸島", lat: -17.5, lon: -51.9 },
+      { n: "13", t: "One Night Stand", d: "1998.07.18", loc: "シールズブリッジ峡谷", lat: -14.08, lon: -33.06 },
+      { n: "14", t: "Green Bird", d: "1998.07.21", loc: "スクフィールズ沖", lat: -7.92, lon: -21.07 },
+      { n: "15", t: "St. Elmo's Fire", d: "1998.08.03", loc: "ペイトン海峡", lat: 2.81, lon: -17.55 },
+      { n: "16", t: "Visiting Hours", d: "1998.08.16", loc: "ロッキー島", lat: 6.03, lon: -5.55 },
+      { n: "17", t: "Toy Box", d: "1998.08.30", loc: "コモナ諸島", lat: -17.43, lon: -16.57 },
+      { n: "18", t: "Cavalry", d: "1998.08.04", loc: "サンドベリー砂漠", lat: 18.54, lon: -41.48, alt: true, by: "15", from: "14" },
+      { n: "19", t: "El Dorado", d: "1998.08.13", loc: "フェイスパーク峡谷", lat: 13.19, lon: -23.05, alt: true, by: "16", from: "18" },
+      { n: "20", t: "Final Countdown", d: "1998.08.30", loc: "スナイダーズトップ", lat: 27.51, lon: -29.82, alt: true, by: "17", from: "19" },
+      { n: "21", t: "Kingpin", d: "1998.09.07", loc: "セントアーク", lat: 29.49, lon: -19.08 },
+      { n: "22", t: "Last Resort", d: "1998.09.07", loc: "セントアーク", lat: 29.49, lon: -19.08 },
+      { n: "23", t: "Fighter's Honor", d: "1998.09.18", loc: "ノースポイント(イントレランス要塞)", lat: 30.86, lon: -8.77 }
     ]
   },
   {
@@ -232,9 +267,9 @@ window.ELECTRO = (() => {
     expo: ["エキスポシティ", 9.76, -17.68, 1], waia: ["ワイアポロ山脈", 12.78, -26.06, 1], chopin: ["チョピンブルグ", -0.47, -45.57, 1],
     rocky: ["ロッキー島", 6.03, -5.55, 1], hatties: ["ハッティーズ渓谷(ストーンヘンジ付近)", 9.31, -49.53, 1], axel: ["アクセル湾", -1.27, -53.83],
     lambert: ["ランバート山脈", 28.04, -65.23], white: ["ホワイトバレー", 33.28, -35.24, 1], comona: ["コモナ諸島", -17.43, -16.57, 1],
-    sandbury: ["サンドベリー砂漠", 17.51, -39.9], edwards: ["ポートエドワーズ", 21.2, -21.31], north: ["ノースポイント", 30.5, -6.5],
+    sandbury: ["サンドベリー砂漠", 18.54, -41.48, 1], edwards: ["ポートエドワーズ", 21.2, -21.31], north: ["ノースポイント", 30.5, -6.5],
     scofield: ["スクフィールズ高原", -7.46, -28.84, 1], amber: ["アンバー山脈", 22.38, -57.68], petrol: ["ペトロール海岸", 21.19, -10.27],
-    eusian: ["ユージア東方の海上", 14, -2], stark: ["ジオフロント(セントアーク)", 28.67, -19.73], gulf: ["セントアーク湾", 29.18, -19.56],
+    eusian: ["ユージア東方の海上", 14, -2], stark: ["ジオフロント(セントアーク)", 29.45, -18.8], gulf: ["セントアーク湾", 29.49, -19.08, 1],
     mega: ["メガフロート(ロッキー島沖)", 5.42, -1.49], space: ["大気圏外(コモナ上空)", -16.01, -12.99]
   };
   const M = {

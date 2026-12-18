@@ -1,6 +1,6 @@
 # STRANGEREAL // ACE FLIGHT RECORD
 
-エースコンバット歴代主人公7人の軌跡を、ストレンジリアルの地図と地球儀でたどるページです。
+エースコンバット歴代主人公8人の軌跡を、ストレンジリアルの地図と地球儀でたどるページです。
 
 ### [▶ ページを開く](https://zekkotsu.github.io/strangereal/)
 

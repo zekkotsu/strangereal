@@ -35,9 +35,9 @@
     for (let i = 1; i < g.main.length; i++) cum.push(cum[i - 1] + legKm(g.main[i - 1], g.main[i]));
     R[g.id] = { g, cum, km: cum[cum.length - 1] };
   });
-  // the flights (and the exported video) are the six of the published movie; the web page also races Ace Combat X
+  // the flights (and the exported video) are the six of the published movie; the web page also races Ace Combat X and 3D
   const fly = ORDER.map((id) => R[id]);
-  const RACERS = opt.has("export") || SHORT >= 0 ? ORDER : ["ac04", "ac5", "zero", "acx", "ac6", "ac7", "ac8"];
+  const RACERS = opt.has("export") || SHORT >= 0 ? ORDER : ["ac04", "ac5", "zero", "acx", "ac6", "ac3d", "ac7", "ac8"];
   const aces = RACERS.map((id) => R[id]);
   const longest = [...aces].sort((a, b) => a.km - b.km).at(-1);
   // distance flown -> mission position (index + fraction); skips missions at the same spot
@@ -119,7 +119,7 @@
     #c-race .rw > * { position: absolute; top: 50%; transform: translateY(-50%); }
     #c-race .nm { right: 84.5%; text-align: right; white-space: nowrap; }
     #c-race .nm b { display: block; font-size: calc(2.4 * var(--u)); letter-spacing: .05em; color: var(--c); line-height: 1.15; }
-    #c-race .nm i { font-style: normal; font-size: calc(1.35 * var(--u)); color: #9fc4d8; }
+    #c-race .nm i { display: block; line-height: 1.25; font-style: normal; font-size: calc(1.35 * var(--u)); color: #9fc4d8; }
     #c-race .bar { left: 17%; height: 52%; background: linear-gradient(90deg, color-mix(in srgb, var(--c) 35%, transparent), var(--c)); box-shadow: 0 0 calc(1.4 * var(--u)) color-mix(in srgb, var(--c) 55%, transparent); }
     #c-race .pl { width: calc(5.4 * var(--u)); height: calc(5.4 * var(--u)); }
     #c-race .pl svg { width: 100%; height: 100%; transform: rotate(90deg); display: block; }
@@ -137,6 +137,10 @@
     #c-end .one svg { width: calc(7.5 * var(--u)); height: calc(7.5 * var(--u)); }
     #c-end .one b { font-size: calc(2.1 * var(--u)); letter-spacing: .08em; margin-top: calc(.8 * var(--u)); }
     #c-end .one span { font-size: calc(2.6 * var(--u)); font-weight: 700; }
+    #c-end .row:has(> :nth-child(8)) { gap: calc(.4 * var(--u)); }
+    #c-end .row:has(> :nth-child(8)) .one { width: calc(11.6 * var(--u)); }
+    #c-end .row:has(> :nth-child(8)) .one b { font-size: calc(1.75 * var(--u)); }
+    #c-end .row:has(> :nth-child(8)) .one span { font-size: calc(2.3 * var(--u)); white-space: nowrap; }
     #c-end .one small { font-size: .55em; }
     #c-end .one i { font-style: normal; font-size: calc(1.3 * var(--u)); color: #9fc4d8; }
     #c-end .d { font-size: calc(1.2 * var(--u)); color: #9fc4d8; margin-top: calc(3 * var(--u)); letter-spacing: .08em; line-height: 1.8; }
