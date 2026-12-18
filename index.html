@@ -71,7 +71,7 @@
   @keyframes pulse { 0% { r: 6px; opacity: 1; } 100% { r: 22px; opacity: 0; } }
   .plane { pointer-events: none; }
   .pl-edge { fill: none; stroke: #03070e; stroke-width: 9; stroke-linejoin: round; }
-  .pl-body { fill: #fff; stroke-width: 3.6; stroke-linejoin: round; }
+  .pl-body { fill: #fff; stroke-width: 3.6; stroke-linejoin: round; paint-order: stroke; } /* colour rim outside only, so thin noses keep their white */
 
   /* ---- globe ---- */
   #globe { position: fixed; inset: 0; display: none; cursor: grab; touch-action: none; overflow: hidden;
