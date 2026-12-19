@@ -6,6 +6,8 @@
 // AC8: positions not on the wiki were read off the in-game Free Flight map (about +-2 deg), 2026-12-07.
 // AC7 SP1-SP3: the DLC missions, flown between 13 and 14. Dates are from the wiki's pages on the places
 //      (Artiglio Port, Anchorhead, Spring Sea), read 2026-12-19.
+// AC6 09: the briefing gives 28°05'N 81°06'E, which is inland Yuktobania on the official map, so it keeps that
+//      longitude and sits in the sea between Emmeria and Yuktobania.
 // AC3D: dates and places from the wiki's mission list, positions read off the briefing maps (their grid lines and
 //      terrain are clear) and hand-placed on map_lab/compare.html, 2026-12-19. Amber and Lambert Mountains are wide,
 //      so they differ from AC3 on purpose. AC3's Sandbury Desert and St. Ark bay were moved
@@ -142,7 +144,7 @@ window.GAMES = [
       { n: "06", t: "Siege on Silvat", d: "2016.02.07", loc: "ロウリンズ平原 シルワート", lat: 44.25, lon: 61.66 },
       { n: "07", t: "Selumna Peak", d: "2016.02.12", loc: "セルムナ連峰", lat: 50.24, lon: 69.93 },
       { n: "08", t: "San Loma Assault", d: "2016.02.15", loc: "サン・ロマ", lat: 45.4, lon: 78.84 },
-      { n: "09", t: "Heavy Command Cruiser", d: "2016.02.20", loc: "フスクム海 グラバ諸島", lat: 37.46, lon: 82.11 },
+      { n: "09", t: "Heavy Command Cruiser", d: "2016.02.20", loc: "フスクム海 グラバ諸島", lat: 40.3, lon: 81.1, approx: true },
       { n: "10", t: "Ragno Fortress", d: "2016.03.06", loc: "グラジオ渓谷(ラグノ要塞)", lat: 53.39, lon: 88.54 },
       { n: "11", t: "The Moloch Desert", d: "2016.03.25", loc: "モロク砂漠", lat: 51.16, lon: 90.91 },
       { n: "12", t: "Weapons of Mass Destruction", d: "2016.03.26", loc: "アルマ川", lat: 50.98, lon: 94.75 },
