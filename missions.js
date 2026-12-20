@@ -314,3 +314,74 @@ window.GAMES.push((({ missions, craft, shape }) => ({
   ace: "NEMO", unit: "UPEO → ニューコム → ウロボロス", war: "企業間戦争", span: "2040", color: "#ece5d8", craft, craftIs: "象徴の機体", shape,
   missions: missions.map((m) => ({ ...m }))
 }))(window.ELECTRO.find((g) => g.id === "ac3-ouro2")));
+
+// ---------- the real world (index.html?real) ----------
+// ACE COMBAT X2 JOINT ASSAULT: dates and places from acecombat.wiki.gg (read 2026-12-19). The wiki gives no coordinates:
+// named places use their real position, the rest is a guess inside the stated region (approx).
+// In single player only one mission of each Alpha / Bravo pair is flown. Safe Recovery Bravo leads to Spotlight
+// and Alpha skips it, so the main route takes Bravo there. Multiplayer versions and SP01 / SP02 are left out.
+window.REAL = [
+  {
+    id: "acx2", no: "X2", title: "ACE COMBAT X2", sub: "Joint Assault",
+    ace: "ANTARES 1", unit: "マーティネズ・セキュリティー M42飛行中隊", war: "対ヴァラヒア戦", span: "2010 – 2011", color: "#ff7a6b", craft: "F-22A", shape: "f22",
+    missions: [
+      { n: "01", t: "Steel Axe", d: "2010.11.13", loc: "ミッドウェー島", lat: 28.21, lon: -177.37 },
+      { n: "02", t: "Bird Hunt", d: "2010.11.15", loc: "東京", lat: 35.65, lon: 139.8 },
+      { n: "03", t: "Red and Black - Alpha", d: "2010.11.29", loc: "伊豆諸島 新島", lat: 34.38, lon: 139.26 },
+      { n: "04", t: "Red and Black - Bravo", d: "2010.11.29", loc: "房総半島", lat: 35.2, lon: 140.2, alt: true },
+      { n: "05", t: "Capital Defense", d: "2010.12.01", loc: "東京", lat: 35.65, lon: 139.8 },
+      { n: "06", t: "Desert Dawn", d: "2011.01.04", loc: "エジプト中部(ナイル川沿い)", lat: 28, lon: 30.8, approx: true },
+      { n: "07", t: "Safe Recovery - Alpha", d: "2011.01.26", loc: "中東の油田地帯", lat: 25.3, lon: 49.4, approx: true, alt: true, by: "08", from: "06" },
+      { n: "08", t: "Safe Recovery - Bravo", d: "2011.01.26", loc: "中東の市街地", lat: 26.3, lon: 50.1, approx: true },
+      { n: "09", t: "Spotlight - Alpha", d: "2011.02.21", loc: "トルコ ダーダネルス海峡", lat: 40.2, lon: 26.4 },
+      { n: "10", t: "Spotlight - Bravo", d: "2011.02.21", loc: "トルコ北部(モーラ妨害施設)", lat: 41, lon: 34.5, approx: true, alt: true },
+      { n: "11", t: "Raging Sea", d: "2011.03.11", loc: "アドリア海", lat: 43, lon: 15.2, approx: true },
+      { n: "12", t: "Nightwatch", d: "2011.03.21", loc: "ロンドン", lat: 51.5, lon: -0.1 },
+      { n: "13", t: "Cyclops Slayer", d: "2011.04.02", loc: "セルビア・ルーマニア国境", lat: 44.65, lon: 22.2, approx: true },
+      { n: "14", t: "Dragon Lair", d: "2011.04.08", loc: "ルーマニア中部", lat: 45.5, lon: 24.6, approx: true },
+      { n: "15", t: "Grand Flight", d: "2011.04.14", loc: "トルコ北部", lat: 41, lon: 34.5, approx: true },
+      { n: "16", t: "Blockade", d: "2011.04.30", loc: "トルコ ダーダネルス海峡", lat: 40.2, lon: 26.4 },
+      { n: "17", t: "Sanctify", d: "2011.05.06", loc: "中央アジア(旧ソ連の核ミサイルサイロ)", lat: 46, lon: 66, approx: true },
+      { n: "18", t: "Alarm Clock", d: "2011.06.10", loc: "ミッドウェー島", lat: 28.21, lon: -177.37 },
+      { n: "19", t: "Desert Gust", d: "2011.06.20", loc: "ネバダ州南部", lat: 37, lon: -115.8, approx: true },
+      { n: "20", t: "Ghost Hunt", d: "2011.06.20", loc: "タホ湖", lat: 39.1, lon: -120.03 },
+      { n: "21", t: "Reprisal", d: "2011.06.22", loc: "サンフランシスコ", lat: 37.8, lon: -122.42 }
+    ]
+  },
+  {
+    id: "acah", no: "AH", title: "ACE COMBAT AH", sub: "Assault Horizon",
+    ace: "BISHOP", unit: "第108任務部隊 ウォーウルフ隊 1番機", war: "対SRN・新ロシア連邦", span: "2015 – 2016", color: "#4db8ff", craft: "F-22A", craftIs: "部隊表の機体", shape: "f22",
+    // Only Bishop's own flights are main; the dream and the missions flown as other characters are branches.
+    // A branch whose from is itself (or a mission at the same place) gets no line.
+    missions: [
+      { n: "01", t: "Nightmare", d: "夢の中", loc: "マイアミ", lat: 25.77, lon: -80.19, alt: true, by: "02", from: "01" },
+      { n: "序", t: "Shockwave", d: "2015.12.21", loc: "東アフリカ(ヘリの銃手)", lat: 4, lon: 43.5, approx: true, alt: true, by: "02", from: "02" },
+      { n: "02", t: "Inferno", d: "2015.12.21", loc: "東アフリカ", lat: 4, lon: 43.5, approx: true },
+      { n: "03", t: "Red Moon", d: "2015.12.22", loc: "東アフリカの町(攻撃ヘリ)", lat: 1.7, lon: 43.8, approx: true, alt: true },
+      { n: "04", t: "Spooky", d: "2015.12.23", loc: "モガディユ(AC-130)", lat: 2.04, lon: 45.34, approx: true, alt: true },
+      { n: "05", t: "Blue on Blue", d: "2015.12.23", loc: "東アフリカ ハマダ", lat: 8, lon: 47, approx: true },
+      { n: "06", t: "Power Play", d: "2015.12.26", loc: "ドバイ", lat: 25.2, lon: 55.27 },
+      { n: "07", t: "Lock and Load", d: "2015.12.26", loc: "スエズ運河(ヘリの銃手)", lat: 30.5, lon: 32.35, alt: true, from: "06" },
+      { n: "08", t: "Pipeline", d: "2015.12.31", loc: "ロシア デルベント", lat: 42.06, lon: 48.29 },
+      { n: "09", t: "Siege", d: "2016.01.03", loc: "ロシア ベールイ基地", lat: 46.3, lon: 44.3, approx: true },
+      { n: "10", t: "Hostile Fleet", d: "2016.01.06", loc: "黒海", lat: 43.6, lon: 36, approx: true },
+      { n: "11", t: "Launch", d: "2016.01.10", loc: "ロシア カフカス地方", lat: 43.4, lon: 43.2, approx: true },
+      { n: "12", t: "Motherland", d: "2016.01.15", loc: "モスクワ(攻撃ヘリ)", lat: 55.75, lon: 37.62, alt: true, by: "13", from: "13" },
+      { n: "13", t: "Aftermath", d: "2016.01.15", loc: "モスクワ", lat: 55.75, lon: 37.62 },
+      { n: "14", t: "Home Front", d: "2016.01.18", loc: "マイアミ", lat: 25.77, lon: -80.19 },
+      { n: "15", t: "Hurricane", d: "2016.01.18", loc: "フロリダ沖", lat: 27.8, lon: -78.3, approx: true },
+      { n: "16", t: "Akula", d: "2016.01.18", loc: "ワシントンD.C.", lat: 38.9, lon: -77.04 }
+    ]
+  }
+];
+// [text, lat, lon, kind, size]  kind: c = continent, n = country, o = ocean
+window.REAL_LABELS = [
+  ["NORTH AMERICA", 52, -103, "c"], ["SOUTH AMERICA", -22, -58, "c"], ["AFRICA", 3, 21, "c"], ["EUROPE", 59, 27, "c"], ["ASIA", 58, 92, "c"], ["OCEANIA", -20, 134, "c"],
+  ["UNITED STATES", 41.5, -99, "n", 30], ["CANADA", 60, -110, "n", 28], ["MEXICO", 24, -103, "n", 20], ["BRAZIL", -9, -52, "n", 28], ["ARGENTINA", -35, -66, "n", 20],
+  ["UNITED KINGDOM", 53.5, -2, "n", 11], ["FRANCE", 47, 2.4, "n", 14], ["SPAIN", 40, -4, "n", 14], ["GERMANY", 51.3, 10.3, "n", 13], ["ITALY", 43, 12.2, "n", 10],
+  ["ROMANIA", 46.6, 25, "n", 11], ["SERBIA", 43.9, 20.7, "n", 8], ["TURKEY", 38.8, 34.5, "n", 16], ["EGYPT", 25.6, 29.2, "n", 16], ["SAUDI ARABIA", 23, 44.5, "n", 16],
+  ["IRAN", 32.5, 54.5, "n", 18], ["SOMALIA", 5.8, 48.6, "n", 11], ["KAZAKHSTAN", 48.8, 68, "n", 22], ["RUSSIA", 64, 100, "n", 40], ["CHINA", 35, 103, "n", 30], ["INDIA", 22, 79, "n", 24], ["JAPAN", 37.2, 138.6, "n", 13],
+  ["AUSTRALIA", -27, 134, "n", 30], ["SOUTH AFRICA", -30, 23.5, "n", 16],
+  ["North Pacific Ocean", 25, -145, "o"], ["North Pacific Ocean", 20, 160, "o"], ["South Pacific Ocean", -30, -125, "o"], ["North Atlantic Ocean", 35, -42, "o"], ["South Atlantic Ocean", -28, -14, "o"],
+  ["Indian Ocean", -22, 80, "o"], ["Arctic Ocean", 76, -5, "o"]
+];

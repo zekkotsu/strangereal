@@ -9,19 +9,24 @@
   const NOTICE = 7, INTRO = 27, // end times of the notice and the title
      RACE = 26, ENDING = 8, LAP = 36;
   const EARTH = 40030; // km around
-  const ORDER = ["ac04", "ac5", "zero", "ac6", "ac7", "ac8"]; // by release date
-  const LEN = [34, 56, 34, 30, 36, 44]; // seconds per flight; the long routes get more time
-  const TAIL = [3, 3, 8, 3, 3, 3]; // of which after the last mission (Zero's song needs room after its climax)
+  const opt = new URLSearchParams(location.search);
+  // flights that exist only as a short, with a soundtrack of their own (bgm/short_ID.m4a): [seconds, of which after the last mission]
+  const EXTRA = { acx: [31, 3], ac3d: [41, 3], ac3: [44, 3] }[opt.get("short")];
+  const ORDER = EXTRA ? [opt.get("short")] : ["ac04", "ac5", "zero", "ac6", "ac7", "ac8"]; // by release date
+  const LEN = EXTRA ? [EXTRA[0]] : [34, 56, 34, 30, 36, 44]; // seconds per flight; the long routes get more time
+  const TAIL = EXTRA ? [EXTRA[1]] : [3, 3, 8, 3, 3, 3]; // of which after the last mission (Zero's song needs room after its climax)
   const LAND = LEN.map((x, i) => x - TAIL[i]);
   const START = LEN.map((_, i) => INTRO + LEN.slice(0, i).reduce((a, b) => a + b, 0));
-  const RACE_AT = START[5] + LEN[5], LAP_AT = RACE_AT + RACE + ENDING, TOTAL = LAP_AT + LAP;
-  const opt = new URLSearchParams(location.search);
+  const RACE_AT = START.at(-1) + LEN.at(-1), LAP_AT = RACE_AT + RACE + ENDING, TOTAL = LAP_AT + LAP;
+  const LIGHT = document.body.classList.contains("es"); // Ace Combat 3's off-white look
   const SHORT = ORDER.indexOf(opt.get("short")); // which flight, or -1 for the whole presentation
   const SONG = {
     zero: "Zero", ac6: "The Liberation of Gracemeria", ac04: "Megalith -Agnus Dei-",
     ac7: "Daredevil", ac8: "Song of Wings -As One-", ac5: "The Unsung War",
+    acx: "Operation X", ac3d: "Fighter's Honor (Flying Remix)", ac3: "Transparent Blue",
   };
-  const KANA = { zero: "サイファー", ac04: "メビウス1", ac5: "ブレイズ", ac6: "タリズマン", ac7: "トリガー", ac8: "レックス" };
+  const KANA = { zero: "サイファー", ac04: "メビウス1", ac5: "ブレイズ", ac6: "タリズマン", ac7: "トリガー", ac8: "レックス", acx: "グリフィス1", ac3d: "フェニックス", ac3: "ネモ" };
+  const NOTE = { ac3: "5つの結末のうち、いちばん長いルート<br>(ウロボロス・ニューコム経由)" }; // shown under the song
   const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
   const smooth = (x) => { x = clamp(x); return x * x * (3 - 2 * x); };
   const out3 = (x) => 1 - (1 - clamp(x)) ** 3;
@@ -173,9 +178,25 @@
     .short #c-card { top: calc(9 * var(--u)); width: auto; right: calc(2 * var(--u)); }
     .short #c-song { top: calc(23 * var(--u)); }
     .short #c-board { display: none; }
+    #c-note:empty { display: none; }
+    #c-note { left: calc(4.4 * var(--u)); top: calc(26.2 * var(--u)); padding: calc(.4 * var(--u)) calc(.8 * var(--u)); background: rgba(6,14,26,.82); font-size: calc(1.5 * var(--u)); line-height: 1.5; color: #cfe6f2; text-shadow: 0 0 calc(.6 * var(--u)) #000; }
     .short #c-mis { left: calc(3.2 * var(--u)); right: auto; bottom: auto; top: calc(53.5 * var(--u)); width: calc(44 * var(--u)); text-align: left; }
     .short #c-km { bottom: calc(20.5 * var(--u)); }
-    .short #c-km .v { font-size: calc(9.4 * var(--u)); }`;
+    .short #c-km .v { font-size: calc(9.4 * var(--u)); }
+    .es #c-flight { background: none; }
+    .es #cmp, .es #cmp .w, .es #cmp .l, .es #c-note { color: #34312d; }
+    .es #c-card .n, .es #c-mis .t, .es #c-km .v { color: #1f1d1a; }
+    .es #c-mis .pos, .es #c-km .h { color: #85807a; }
+    .es #c-card, .es #c-song, .es #c-note, .es #c-mis, .es #c-km { text-shadow: none; }
+    .es #c-card, .es #c-mis, .es #c-km, .es #c-note, .es #c-more { background: rgba(236,233,227,.93); box-shadow: 0 calc(.2 * var(--u)) calc(1 * var(--u)) rgba(0,0,0,.14); }
+    .es #c-song, .es #c-note { left: calc(3.2 * var(--u)); padding: calc(.5 * var(--u)) calc(1.6 * var(--u)); }
+    .es #c-song, .es #c-note { width: calc(30 * var(--u)); box-sizing: border-box; box-shadow: none; background: rgba(236,233,227,.93); }
+    .es #c-song { top: calc(21.8 * var(--u)); height: calc(2.82 * var(--u)); padding-bottom: 0; }
+    .es #c-note { top: calc(24.6 * var(--u)); }
+    .es #c-mis, .es #c-km { width: calc(44 * var(--u)); box-sizing: border-box; padding: calc(.7 * var(--u)) calc(1.6 * var(--u)); }
+    .es #c-mis { top: calc(52.6 * var(--u)); }
+    .es #c-km { bottom: calc(19.6 * var(--u)); }
+    .es #gplane svg { filter: drop-shadow(0 0 calc(.3 * var(--u)) rgba(0,0,0,.5)); }`;
   }
   document.head.appendChild(css);
   const jet = (g) => `<svg viewBox="-57 -57 114 114"><path class="pl-edge" d="${planeD(g.shape)}"/><path class="pl-body" d="${planeD(g.shape)}" stroke="${g.color}"/></svg>`;
@@ -188,10 +209,10 @@
     <div id="c-intro" class="sc"><div class="a">STRANGEREAL ACE FLIGHT RECORD</div><div class="b">ミッション間の移動距離</div><div class="s">6人の主人公で比べてみた</div>
       <div class="row">${ORDER.map((id) => `<div class="one">${jet(R[id].g)}<p style="color:${R[id].g.color}">${tag(R[id].g)}</p></div>`).join("")}</div></div>
     <div id="c-flight" class="sc"><div id="c-card" style="position:absolute"><div class="g"></div><div class="n"></div><div class="w"></div></div>
-      <div id="c-song" style="position:absolute"></div>
+      <div id="c-song" style="position:absolute"></div><div id="c-note" style="position:absolute">${NOTE[EXTRA && ORDER[0]] || ""}</div>
       <div id="c-km" style="position:absolute"><div class="h">ミッション間の移動距離</div><div class="v"><span></span><small>km</small></div><div class="e"></div></div>
       <div id="c-mis" style="position:absolute"><div class="pos"></div><div class="n"></div><div class="t"></div><div class="l"></div></div>
-      <div id="c-more" style="position:absolute">6人の比較は<b>本編の動画</b>で</div>
+      <div id="c-more" style="position:absolute">${EXTRA ? "ほかのエースは" : "6人の比較は"}<b>本編の動画</b>で</div>
       <div id="c-board" style="position:absolute"></div></div>
     <div id="c-race" class="sc"><div class="h">ミッション間の移動距離 比較</div><div class="gl"></div>
       ${aces.map(({ g }) => `<div class="rw" data-id="${g.id}" style="--c:${g.color}"><div class="nm"><b>${tag(g)}</b><i>${g.title}</i></div><div class="bar"></div><div class="pl">${jet(g)}<svg class="lk" viewBox="-57 -57 114 114"><path d="M-50-34V-50H-34M34-50H50V-34M50 34V50H34M-34 50H-50V34"/></svg></div><div class="val"></div></div>`).join("")}</div>
@@ -269,13 +290,13 @@
     r.named = r.cum.map((km, i) => (!i ? 1.6 : km === r.cum[i - 1] ? r.hit[i] : timeAt(r, r.cum[i - 1] + 0.35 * (km - r.cum[i - 1]), e)));
   });
   // the moment of each flight that the music peaks (seconds into the flight)
-  const PEAK = { ac04: 4, zero: 24, ac6: 2.2, ac7: 12 };
+  const PEAK = { ac04: 4, zero: 24, ac6: 2.2, ac7: 12, ac3d: 14.84, ac3: 14.65 };
 
   function flightFx(r, u, e) {
     const eye = ll2v(G.lat, G.lon, G.dist), g = r.g, peak = u - PEAK[g.id];
     const at = (v) => { const s = toScreen(v, eye); return { x: s.x, y: s.y, ok: s.ok }; };
-    // AC7: the globe's grid glows
-    if (g.id === "ac7" && peak > -0.3 && peak < 2.2) {
+    // AC7, 3D, 3: the globe's grid glows
+    if (["ac7", "ac3d", "ac3"].includes(g.id) && peak > -0.3 && peak < 2.2) {
       fx.strokeStyle = rgba(g.color, 0.5 * (peak < 0 ? 1 + peak / 0.3 : (1 - peak / 2.2) ** 1.5)); fx.lineWidth = U * 0.1;
       const poly = (f) => { fx.beginPath(); let on = false; for (let i = 0; i <= 72; i++) { const s = at(f(i)); if (s.ok) on ? fx.lineTo(s.x, s.y) : fx.moveTo(s.x, s.y); on = s.ok; } fx.stroke(); };
       for (let a = -75; a <= 75; a += 15) poly((i) => ll2v(a, i * 5, 1.002));
@@ -283,7 +304,7 @@
     }
     // bright wake behind the aircraft
     fx.save();
-    fx.globalCompositeOperation = "lighter"; fx.lineCap = "round";
+    fx.globalCompositeOperation = LIGHT ? "source-over" : "lighter"; fx.lineCap = "round";
     const head = at(arcAt(r, r.km * flown(u, e)));
     let prev = null;
     for (let j = 0; j <= 44; j++) {
@@ -291,7 +312,7 @@
       if (prev && prev.ok && s.ok && Math.hypot(s.x - head.x, s.y - head.y) > U * 1.6) {
         const k = 1 - j / 45;
         for (const [w, a] of [[0.32, 0.75], [1.1, 0.22]]) {
-          fx.strokeStyle = w < 1 ? `rgba(255,255,255,${a * k})` : rgba(g.color, a * k);
+          fx.strokeStyle = w < 1 && !LIGHT ? `rgba(255,255,255,${a * k})` : rgba(g.color, a * k);
           fx.lineWidth = U * w * (0.4 + 0.6 * k);
           fx.beginPath(); fx.moveTo(prev.x, prev.y); fx.lineTo(s.x, s.y); fx.stroke();
         }
@@ -306,7 +327,7 @@
       const s = at(r.g.main[i].v.clone().multiplyScalar(1.004));
       if (!s.ok) return;
       const close = out3((d + 0.4) / 0.4), a = d < 0 ? close : 1 - smooth(d / 1);
-      brackets(s.x, s.y, U * (4.2 - 2.6 * close), U * 0.16, `rgba(255,255,255,${0.9 * a})`);
+      brackets(s.x, s.y, U * (4.2 - 2.6 * close), U * 0.16, LIGHT ? rgba(g.color, 0.9 * a) : `rgba(255,255,255,${0.9 * a})`);
       if (d >= 0) for (const lag of big > 1 ? [0, 0.18] : [0]) {
         const k = clamp((d - lag) / (0.8 * Math.sqrt(big)));
         if (k > 0 && k < 1) ring(s.x, s.y, U * (0.8 + 4.2 * big * out3(k)), U * 0.2 * (1 - k * 0.6), rgba(g.color, 0.9 * (1 - k)));
@@ -379,9 +400,9 @@
     root.style.setProperty("--c", g.color); $("gplane").style.setProperty("--c", g.color);
     el.card.style.setProperty("--k", out3((u - 0.35) / 0.35));
     q("#c-card .g").style.opacity = lit(u - 0.6); q("#c-card .n").style.opacity = lit(u - 0.75); q("#c-card .w").style.opacity = lit(u - 0.95);
-    set(q("#c-card .g"), `${g.title}  ${g.sub.replace("<br>", " ")}`); if (cardOf !== g) { cardOf = g; q("#c-card .n").innerHTML = tag(g); }
+    set(q("#c-card .g"), `${g.title}  ${g.sub.split("<br>")[0]}`); if (cardOf !== g) { cardOf = g; q("#c-card .n").innerHTML = tag(g); }
     set(q("#c-card .w"), `${KANA[g.id]} / ${g.war} ${g.span} / ${g.craft}`);
-    el.song.style.opacity = lit(u - 1.25);
+    el.song.style.opacity = q("#c-note").style.opacity = lit(u - 1.25);
     set(el.song, "♪ " + SONG[g.id]);
     const done = u >= e;
     el.km.style.opacity = lit(u - 1.4);
@@ -497,7 +518,7 @@
     t = SHORT < 0 ? clamp(t, 0, TOTAL) : START[SHORT] + clamp(t, 0, LEN[SHORT] - 1e-4);
     const tr = t - RACE_AT;
     let n = 0;
-    while (n < 5 && t >= START[n + 1]) n++;
+    while (n < ORDER.length - 1 && t >= START[n + 1]) n++;
     const sc = t < NOTICE ? "notice" : t < INTRO ? "intro" : tr < 0 ? "flight" : tr < RACE ? "race" : t < LAP_AT ? "end" : "lap";
     clearFx();
     op(el.notice, sc === "notice" ? 1 : 0);
@@ -539,7 +560,8 @@
   // ---------- playback ----------
   const TIME = SHORT < 0 ? TOTAL : LEN[SHORT];
   window.CMP_FRAME = frame; window.CMP_TOTAL = TIME;
-  window.CMP_AT = SHORT < 0 ? 0 : START[SHORT]; // where in the soundtrack it starts
+  window.CMP_AT = SHORT < 0 || EXTRA ? 0 : START[SHORT]; // where in the soundtrack it starts
+  window.CMP_SONG = EXTRA ? `short_${ORDER[0]}.m4a` : "mix.m4a"; // and the soundtrack, in bgm/
   let t = +(opt.get("t") || 0), playing = false, last = 0, drift = 0;
   const audio = new Audio();
   let sound = false; // no soundtrack: run silent

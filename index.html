@@ -167,7 +167,8 @@
   .opts input { accent-color: var(--accent); vertical-align: -2px; }
   .about { margin-top: 8px; font-size: 10px; color: var(--dim); line-height: 1.6; border-top: 1px solid var(--line); padding-top: 8px; }
   .about a { color: var(--accent); }
-  .about .go { display: block; margin-bottom: 8px; padding: 6px 0; text-align: center; font-size: 12px; letter-spacing: .08em; text-decoration: none; border: 1px solid var(--accent); }
+  .about .gos { display: flex; gap: 6px; margin-bottom: 8px; }
+  .about .go { flex: 1 1 auto; padding: 6px 4px; text-align: center; font-size: 11.5px; white-space: nowrap; text-decoration: none; border: 1px solid var(--accent); }
   .about .go:hover { background: rgba(127, 214, 255, .14); color: #fff; }
   .hint { margin-top: 9px; font-size: 10.5px; color: var(--dim); line-height: 1.6; border-top: 1px solid var(--line); padding-top: 8px; }
 
@@ -228,7 +229,8 @@
     .card .meta { font-size: 10.5px; line-height: 1.3; margin-top: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .opts { margin-top: 8px; gap: 2px; }
     .hint, .about { margin-top: 6px; padding-top: 6px; line-height: 1.45; }
-    .about .go { margin-bottom: 6px; padding: 4px 0; }
+    .about .gos { margin-bottom: 6px; }
+    .about .go { padding: 4px; }
   }
   @media (max-width: 900px) {
     #right { display: none; }
@@ -250,7 +252,8 @@
     .opts label { display: flex; align-items: center; gap: 4px; margin: 0; padding: 4px 0; white-space: nowrap; }
     .opts input { margin: 0; }
     .about { font-size: 9.5px; margin: 0; padding: 0; border: 0; line-height: 1.45; }
-    .about .go { float: right; margin: 0 0 0 8px; padding: 3px 8px; font-size: 11px; }
+    .about .gos { float: right; flex-direction: column; gap: 4px; margin: 0 0 0 8px; }
+    .about .go { padding: 3px 8px; font-size: 11px; }
     #ctrl { grid-row: auto; }
     #ctrl #play { width: 46px; height: 42px; }
     #now .n { font-size: 20px; }
@@ -295,7 +298,7 @@
     <label><input type="checkbox" id="follow"> 再生中カメラを機体に追従させる</label>
   </div>
   <div class="hint">ドラッグ:移動 / ホイール:拡大縮小<br>Space:再生・停止 / ← →:前後のミッション</div>
-  <div class="about"><a class="go" href="?compare">&#9654; 移動距離の比較を見る</a><span>非公式のファン作品です(全作品のネタバレあり)。位置はおおよそで、<a href="https://acecombat.wiki.gg/" target="_blank" rel="noopener">Ace Combat Wiki</a>(CC BY-SA 4.0)などを参考にしました。<br>ACE COMBAT™ series &amp; ©Bandai Namco Entertainment Inc.</span></div>
+  <div class="about"><div class="gos"><a class="go" href="?compare">&#9654; 移動距離の比較を見る</a><a class="go" id="world" href="?real">現実世界(X2・AH)</a></div><span>非公式のファン作品です(全作品のネタバレあり)。位置はおおよそで、<a href="https://acecombat.wiki.gg/" target="_blank" rel="noopener">Ace Combat Wiki</a>(CC BY-SA 4.0)などを参考にしました。<span id="src"></span><br>ACE COMBAT™ series &amp; ©Bandai Namco Entertainment Inc.</span></div>
 </aside>
 
 <aside id="right" class="panel">
@@ -316,12 +319,20 @@
 
 <div id="tip"></div>
 
-<script src="land.js"></script>
+<script>
+  // ?real shows the real world, where Ace Combat X2 and Assault Horizon are set; everything else uses the Strangereal map
+  document.write('<script src="' + (new URLSearchParams(location.search).has("real") ? "land_real.js" : "land.js") + '"><\/script>');
+</script>
 <script src="missions.js"></script>
 <script>
 (() => {
   "use strict";
-  const W = 4096, H = 2355, EQ_Y = 1175, PX_DEG = W / 360, R = W / (2 * Math.PI);
+  const RW = new URLSearchParams(location.search).has("real");
+  const W = 4096, PX_DEG = W / 360, R = W / (2 * Math.PI);
+  // Flat map: H = height, EQ_Y = row of the equator, LEFT = longitude of the left edge. The Strangereal chart starts
+  // at 150E; the real world is cut at the Bering Strait and reaches from 78N to 63S.
+  const H = RW ? 2400 : 2355, EQ_Y = RW ? 1480 : 1175, LEFT = RW ? -169 : -210, RIGHT = LEFT + 360;
+  const LON5 = Math.ceil(LEFT / 5) * 5; // first 5-degree meridian on the map
   const NS = "http://www.w3.org/2000/svg";
   const $ = (id) => document.getElementById(id);
   const el = (tag, attrs, parent) => {
@@ -331,20 +342,21 @@
     return e;
   };
 
-  // The base map is a Mercator chart whose left edge is 150E (= -210).
   function project(lat, lon) {
     let l = lon;
-    while (l < -210) l += 360;
-    while (l >= 150) l -= 360;
+    while (l < LEFT) l += 360;
+    while (l >= RIGHT) l -= 360;
     const phi = lat * Math.PI / 180;
-    return { x: (l + 210) * PX_DEG, y: EQ_Y - R * Math.log(Math.tan(Math.PI / 4 + phi / 2)) };
+    return { x: (l - LEFT) * PX_DEG, y: EQ_Y - R * Math.log(Math.tan(Math.PI / 4 + phi / 2)) };
   }
 
   const svg = $("svg"), stage = $("stage"), view = $("view");
   // Three quick clicks on the title open (or close) the hidden Ace Combat 3 page.
-  const ES = new URLSearchParams(location.search).has("electrosphere");
-  const games = ES ? window.ELECTRO : window.GAMES;
-  document.querySelector("#left h1").addEventListener("click", (e) => { if (e.detail === 3) location.href = ES ? "./" : "?electrosphere"; });
+  // (the short of Ace Combat 3 borrows the hidden page's colours: its one route, in the page's orange)
+  const ES3 = new URLSearchParams(location.search).get("short") === "ac3";
+  const ES = ES3 || new URLSearchParams(location.search).has("electrosphere");
+  const games = RW ? window.REAL : ES3 ? window.GAMES.filter((g) => g.id === "ac3").map((g) => ({ ...g, color: "#e0782a" })) : ES ? window.ELECTRO : window.GAMES;
+  if (!RW) document.querySelector("#left h1").addEventListener("click", (e) => { if (e.detail === 3) location.href = ES ? "./" : "?electrosphere"; });
   if (ES) {
     document.body.classList.add("es");
     document.title = "ACE COMBAT 3 // ELECTROSPHERE";
@@ -352,7 +364,18 @@
     document.querySelector("#left .tag").textContent = "ELECTROSPHERE";
     const go = document.querySelector(".about .go");
     go.href = "./"; go.textContent = "\u25C0 通常の表示に戻る";
+    $("world").remove();
   }
+  if (RW) {
+    document.title = "ACE COMBAT // REAL WORLD";
+    document.querySelector("#left h1").textContent = "REAL WORLD";
+    document.querySelector(".about .go").remove();
+    $("world").href = "./"; $("world").textContent = "\u25C0 ストレンジリアルに戻る";
+    $("others").parentNode.style.display = games.length > 1 ? "" : "none";
+    $("src").textContent = "地図データは Natural Earth(パブリックドメイン)です。";
+  }
+  $("stage").style.height = H + "px";
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
   const SEG_MS = 1100, DWELL_MS = 350;
   const MAX_KM_S = 3000; // long legs slow down to this on-screen speed (km per second at x1)
 
@@ -388,9 +411,14 @@
     for (let i = 1; i < n - 1; i++) d += "Q" + a[i * 2] + " " + a[i * 2 + 1] + " " + ((a[i * 2] + a[i * 2 + 2]) / 2).toFixed(1) + " " + ((a[i * 2 + 1] + a[i * 2 + 3]) / 2).toFixed(1);
     return d + "L" + a[n * 2 - 2] + " " + a[n * 2 - 1];
   }
-  const landD = (window.LAND || []).map(loopD).join(""), borderD = (window.BORDERS || []).map(lineD).join("");
+  // The real-world data is in longitude / latitude: yOf gives the row, so the globe can have its own outlines.
+  const lonLat = (yOf) => (a) => a.map((v, i) => +(i % 2 ? yOf(v) : (v - LEFT) * PX_DEG).toFixed(1));
+  const mercY = (lat) => project(Math.max(-85, Math.min(85, lat)), 0).y;
+  const landOf = (yOf) => (RW ? window.LAND_LL.map(lonLat(yOf)) : window.LAND || []).map(loopD).join("");
+  const borderOf = (yOf) => (RW ? window.BORDERS_LL.map(lonLat(yOf)) : window.BORDERS || []).map(lineD).join("");
+  const landD = landOf(mercY), borderD = borderOf(mercY);
   // [text, x, y, kind, size, subtitle]  kind: c = continent, n = country, o = ocean
-  const LABELS = [
+  const LABELS = RW ? window.REAL_LABELS.map(([text, lat, lon, ...rest]) => { const p = project(lat, lon); return [text, p.x, p.y, ...rest]; }) : [
     ["NORTH OSEA", 532, 1092, "c"], ["SOUTH OSEA", 692, 1518, "c"], ["USEA", 2001, 1092, "c"], ["VERUSA", 3359, 1092, "c"],
     ["ANEA", 3342, 393, "c"], ["ANTARCTICA", 1997, 2130, "c"],
     ["WELLOW", 946, 352, "n", 30, "Republic of Wellow"], ["OSEA", 782, 993, "n", 42, "Osean Federation"],
@@ -411,11 +439,11 @@
     el("rect", { class: "sea", x: 0, y: 0, width: W, height: H }, base);
     // graticule as the chart draws it: plain Mercator, every 5 degrees, stronger every 15
     let fine = "", strong = "";
-    for (let lon = -210; lon <= 150; lon += 5) {
-      const x = ((lon + 210) * PX_DEG).toFixed(1), d = `M${x} 0V${H}`;
+    for (let lon = LON5; lon <= RIGHT; lon += 5) {
+      const x = ((lon - LEFT) * PX_DEG).toFixed(1), d = `M${x} 0V${H}`;
       if (lon % 15 === 0) strong += d; else fine += d;
     }
-    for (let lat = -70; lat <= 70; lat += 5) {
+    for (let lat = -70; lat <= (RW ? 75 : 70); lat += 5) {
       const y = project(lat, 0).y.toFixed(1), d = `M0 ${y}H${W}`;
       if (lat % 15 === 0) strong += d; else fine += d;
     }
@@ -423,9 +451,9 @@
     el("path", { class: "grat s", d: strong }, base);
     el("path", { class: "land", d: landD }, base);
     el("path", { class: "border", d: borderD }, base);
-    for (let lon = -195; lon < 150; lon += 15) {
-      const t = el("text", { class: "lb d", x: ((lon + 210) * PX_DEG).toFixed(1), y: EQ_Y - 16 }, base);
-      t.textContent = Math.abs(lon < -180 ? lon + 360 : lon);
+    for (let lon = Math.floor(LEFT / 15) * 15 + 15; lon < RIGHT; lon += 15) {
+      const t = el("text", { class: "lb d", x: ((lon - LEFT) * PX_DEG).toFixed(1), y: EQ_Y - 16 }, base);
+      t.textContent = Math.abs(lon < -180 ? lon + 360 : lon > 180 ? lon - 360 : lon);
     }
     LABELS.forEach(([text, x, y, kind, size, sub]) => {
       const t = el("text", { class: "lb " + kind, x, y }, base);
@@ -514,7 +542,7 @@
     g.main.forEach((m, i) => (m.idx = i));
     // alt missions hang off the main mission listed just before them
     let lastMain = null;
-    g.missions.forEach((m) => { if (m.alt) m.idx = lastMain.idx; else lastMain = m; });
+    g.missions.forEach((m) => { if (m.alt) m.idx = (lastMain || g.main[0]).idx; else lastMain = m; });
     // a branch of several missions says which main mission it replaces (by) and where its line starts (from)
     const num = (n) => g.missions.find((m) => m.n === n);
     g.missions.forEach((m) => {
@@ -645,7 +673,7 @@
     }
     const xs = g.missions.map((m) => m.x), ys = g.missions.map((m) => m.y);
     const x0 = Math.min(...xs), x1 = Math.max(...xs);
-    if (x1 - x0 > W * 0.6) return fit(0, 380, W, 1500, ease);
+    if (x1 - x0 > W * 0.6) return RW ? fitGame(null, ease) : fit(0, 380, W, 1500, ease);
     fit(x0, Math.min(...ys), x1, Math.max(...ys), ease);
   }
   function zoomAt(cx, cy, f) {
@@ -672,8 +700,9 @@
   // Drag a node to move every mission at that spot; Shift+drag splits off one mission
   // (the current one if the node holds it, else the last one) and moves only that.
   function unproject(x, y) {
-    let lon = x / PX_DEG - 210;
+    let lon = x / PX_DEG + LEFT;
     if (lon < -180) lon += 360;
+    if (lon > 180) lon -= 360;
     const lat = Math.atan(Math.exp((EQ_Y - y) / R)) * 360 / Math.PI - 90;
     return { lat: Math.round(lat * 100) / 100, lon: Math.round(lon * 100) / 100 };
   }
@@ -822,7 +851,7 @@
   function buildCards() {
     const all = document.createElement("button");
     all.className = "card all";
-    all.innerHTML = `<div class="no">ALL</div><div><div class="ace">全軌跡 / 通し再生</div><div class="meta">${ES ? "5つの結末" : "1995 → 2040 年代順"}</div></div>`;
+    all.innerHTML = `<div class="no">ALL</div><div><div class="ace">全軌跡 / 通し再生</div><div class="meta">${ES ? "5つの結末" : RW ? "2010 → 2016 年代順" : "1995 → 2040 年代順"}</div></div>`;
     all.onclick = () => select(null, false);
     all.ondblclick = () => startTour();
     cards.appendChild(all);
@@ -1004,18 +1033,20 @@
   // Latitude <-> map row. Mercator up to 55 deg; beyond that the rows are stretched
   // linearly so the top / bottom edge of the chart lands exactly on the pole.
   const D2R = Math.PI / 180;
-  const Y55N = EQ_Y - R * Math.log(Math.tan(Math.PI / 4 + 55 * D2R / 2)), Y55S = 2 * EQ_Y - Y55N;
+  // The globe's texture always has the layout of the Strangereal chart: TH high, equator at TEQ.
+  const TH = 2355, TEQ = 1175;
+  const Y55N = TEQ - R * Math.log(Math.tan(Math.PI / 4 + 55 * D2R / 2)), Y55S = 2 * TEQ - Y55N;
   function latToY(lat) {
     if (lat > 55) return Y55N * (90 - lat) / 35;
-    if (lat < -55) return Y55S + (H - Y55S) * (-55 - lat) / 35;
-    return EQ_Y - R * Math.log(Math.tan(Math.PI / 4 + lat * D2R / 2));
+    if (lat < -55) return Y55S + (TH - Y55S) * (-55 - lat) / 35;
+    return TEQ - R * Math.log(Math.tan(Math.PI / 4 + lat * D2R / 2));
   }
   function yToLat(y) {
     if (y < Y55N) return 55 + (Y55N - y) / Y55N * 35;
-    if (y > Y55S) return -55 - (y - Y55S) / (H - Y55S) * 35;
-    return (2 * Math.atan(Math.exp((EQ_Y - y) / R)) - Math.PI / 2) / D2R;
+    if (y > Y55S) return -55 - (y - Y55S) / (TH - Y55S) * 35;
+    return (2 * Math.atan(Math.exp((TEQ - y) / R)) - Math.PI / 2) / D2R;
   }
-  const G = { on: false, ready: false, loading: false, lon: -40, lat: 18, dist: 4.4, tLon: -40, tLat: 18, tDist: 4.4, spin: true, drag: null, planeV: null, planeAhead: null };
+  const G = { on: false, ready: false, loading: false, lon: RW ? 30 : -40, lat: 18, dist: 4.4, tLon: RW ? 30 : -40, tLat: 18, tDist: 4.4, spin: true, drag: null, planeV: null, planeAhead: null };
   let T = null;
   const angDiff = (a, b) => ((((a - b) % 360) + 540) % 360) - 180;
   const loadScript = (src) => new Promise((ok, ng) => {
@@ -1027,7 +1058,7 @@
     const p = lat * D2R, l = lon * D2R;
     return new T.Vector3(r * Math.cos(p) * Math.cos(l), r * Math.sin(p), -r * Math.cos(p) * Math.sin(l));
   }
-  const pxToV = (x, y) => ll2v(yToLat(y), x / PX_DEG - 210, 1);
+  const placeV = (m) => (RW ? ll2v(m.lat, m.lon, 1) : ll2v(yToLat(m.y), m.x / PX_DEG + LEFT, 1));
   function vToLL(v) {
     const n = v.clone().normalize();
     return { lat: Math.asin(n.y) / D2R, lon: Math.atan2(-n.z, n.x) / D2R };
@@ -1064,15 +1095,15 @@
         c: "rgba(127,214,255,.26)", o: "rgba(140,200,230,.45)", n: "rgba(169,214,234,.85)", s: "rgba(143,185,204,.65)" };
   function globeTexture(scale) {
     const cv = document.createElement("canvas");
-    cv.width = Math.round(W * scale); cv.height = Math.round(H * scale);
+    cv.width = Math.round(W * scale); cv.height = Math.round(TH * scale);
     const c = cv.getContext("2d");
-    c.scale(cv.width / W, cv.height / H);
-    c.fillStyle = TEXC.sea; c.fillRect(0, 0, W, H);
+    c.scale(cv.width / W, cv.height / TH);
+    c.fillStyle = TEXC.sea; c.fillRect(0, 0, W, TH);
     const grat = (strong) => {
       c.beginPath();
-      for (let lon = -210; lon <= 150; lon += 5) {
+      for (let lon = LON5; lon <= RIGHT; lon += 5) {
         if ((lon % 15 === 0) !== strong) continue;
-        const x = (lon + 210) * PX_DEG, top = strong ? 85 : 75;
+        const x = (lon - LEFT) * PX_DEG, top = strong ? 85 : 75;
         c.moveTo(x, latToY(top)); c.lineTo(x, latToY(-top));
       }
       for (let lat = -85; lat <= 85; lat += 5) {
@@ -1082,13 +1113,14 @@
       c.strokeStyle = TEXC.grat[strong ? 1 : 0]; c.lineWidth = 1; c.stroke();
     };
     grat(false); grat(true);
-    const land = new Path2D(landD);
+    const land = new Path2D(RW ? landOf(latToY) : landD);
     c.fillStyle = TEXC.land; c.fill(land, "evenodd");
     c.lineJoin = "round"; c.strokeStyle = TEXC.coast; c.lineWidth = 1.3; c.stroke(land);
-    c.strokeStyle = TEXC.border; c.lineWidth = 0.9; c.lineCap = "round"; c.stroke(new Path2D(borderD));
+    c.strokeStyle = TEXC.border; c.lineWidth = 0.9; c.lineCap = "round"; c.stroke(new Path2D(RW ? borderOf(latToY) : borderD));
     c.textAlign = "center"; c.textBaseline = "middle";
     const font = getComputedStyle(document.body).fontFamily;
-    LABELS.forEach(([text, x, y, kind, size, sub]) => {
+    LABELS.forEach(([text, x, py, kind, size, sub], i) => {
+      const y = RW ? latToY(window.REAL_LABELS[i][1]) : py;
       if (kind === "c") { c.font = `700 64px ${font}`; c.fillStyle = TEXC.c; if ("letterSpacing" in c) c.letterSpacing = "29px"; }
       else if (kind === "o") { c.font = `italic 27px ${font}`; c.fillStyle = TEXC.o; if ("letterSpacing" in c) c.letterSpacing = "6px"; }
       else { c.font = `700 ${size}px ${font}`; c.fillStyle = TEXC.n; if ("letterSpacing" in c) c.letterSpacing = "1px"; }
@@ -1117,8 +1149,8 @@
     for (let j = 0; j <= NY; j++) {
       const lat = 90 - 180 * j / NY;
       for (let i = 0; i <= NX; i++) {
-        const u = i / NX, v = ll2v(lat, -210 + 360 * u, 1);
-        pos.push(v.x, v.y, v.z); uv.push(u, 1 - latToY(lat) / H);
+        const u = i / NX, v = ll2v(lat, LEFT + 360 * u, 1);
+        pos.push(v.x, v.y, v.z); uv.push(u, 1 - latToY(lat) / TH);
       }
     }
     for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) {
@@ -1156,7 +1188,7 @@
       o.core = new T.LineMaterial({ color: g.color, linewidth: 2.4, transparent: true, dashed: ES, dashSize: .02, gapSize: .008 });
       o.glow = new T.LineMaterial({ color: g.color, linewidth: 9, transparent: true, opacity: ES ? .08 : .18, blending: ES ? T.NormalBlending : T.AdditiveBlending, depthWrite: false });
       o.dash = new T.LineMaterial({ color: g.color, linewidth: 1.4, transparent: true, opacity: .7, dashed: true, dashSize: .012, gapSize: .012 });
-      g.missions.forEach((m) => (m.v = pxToV(m.x, m.y)));
+      g.missions.forEach((m) => (m.v = placeV(m)));
       for (let i = 0; i < g.main.length - 1; i++) {
         const pts = arc(g.main[i].v, g.main[i + 1].v);
         o.segs.push(pts ? { pts, n: pts.length - 1, glow: fatLine(pts, o.glow, o.group), core: fatLine(pts, o.core, o.group) } : null);
@@ -1166,7 +1198,7 @@
         if (pts) o.alts.push({ m: a.m, line: fatLine(pts, o.dash, o.group) });
       });
       g.nodes.forEach((n) => {
-        n.v = pxToV(n.x, n.y).multiplyScalar(1.004);
+        n.v = placeV(RW ? n.ms[0] : n).multiplyScalar(1.004);
         const d = document.createElement("div");
         d.className = "gn" + (n.ms.every((m) => m.approx) ? " approx" : "");
         d.style.setProperty("--c", g.color);
