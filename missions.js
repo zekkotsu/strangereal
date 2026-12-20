@@ -372,15 +372,34 @@ window.REAL = [
       { n: "15", t: "Hurricane", d: "2016.01.18", loc: "フロリダ沖", lat: 27.8, lon: -78.3, approx: true },
       { n: "16", t: "Akula", d: "2016.01.18", loc: "ワシントンD.C.", lat: 38.9, lon: -77.04 }
     ]
+  },
+  // ACE COMBAT INFINITY: the campaign only, from acecombat.fandom.com (read 2026-12-21). The co-op missions have no story order.
+  // 00 is the undated training flight before Reaper joins the squadron: a branch without a line, not in the distance.
+  // Comona: "between Cuba and Jamaica". Iyuli: Volgograd Oblast and northern Rostov Oblast, the mission is in its southwest.
+  // Avalon: somewhere on the border of Russia and Mongolia. B7R: about 222 km northwest of Area 51.
+  {
+    id: "acinf", no: "INF", title: "ACE COMBAT INFINITY", sub: "Campaign",
+    ace: "REAPER", unit: "ボーンアロー隊 → 第118任務部隊", war: "対ユージア連邦", span: "2019 – 2020", color: "#ffd24d", craft: "F-22A", craftIs: "専用機のある機体", shape: "f22",
+    missions: [
+      { n: "00", t: "Test Flight", d: "入隊前の訓練", loc: "サンディエゴ", lat: 32.87, lon: -117.14, alt: true, by: "01", from: "00" },
+      { n: "01", t: "Lost Butterfly", d: "2019.05.01", loc: "東京", lat: 35.65, lon: 139.8 },
+      { n: "02", t: "Great Migration", d: "2019.05.15", loc: "コモナ基地(キューバとジャマイカの間)", lat: 19.2, lon: -77.5, approx: true },
+      { n: "03", t: "Rescue", d: "2019.06.02", loc: "ロシア南西部 イユーリ", lat: 48.6, lon: 41.5, approx: true },
+      { n: "04", t: "Stonehenge", d: "2019.07.08", loc: "トルコ中部", lat: 39, lon: 34, approx: true },
+      { n: "05", t: "Far Eastern Front", d: "2019.08.10", loc: "東京", lat: 35.65, lon: 139.8 },
+      { n: "06", t: "Avalon", d: "2020.03.03", loc: "ロシア・モンゴル国境 アヴァロンダム", lat: 50.5, lon: 99, approx: true },
+      { n: "07", t: "Area B7R", d: "2020.05.21", loc: "ネバダ州 エリアB7R", lat: 38.65, lon: -117.6, approx: true },
+      { n: "08", t: "Operation Bunker Shot", d: "2020.09.19", loc: "アドリア海 ルダ島(クロアチア)", lat: 42.7, lon: 17.93 }
+    ]
   }
 ];
 // [text, lat, lon, kind, size]  kind: c = continent, n = country, o = ocean
 window.REAL_LABELS = [
   ["NORTH AMERICA", 52, -103, "c"], ["SOUTH AMERICA", -22, -58, "c"], ["AFRICA", 3, 21, "c"], ["EUROPE", 59, 27, "c"], ["ASIA", 58, 92, "c"], ["OCEANIA", -20, 134, "c"],
-  ["UNITED STATES", 41.5, -99, "n", 30], ["CANADA", 60, -110, "n", 28], ["MEXICO", 24, -103, "n", 20], ["BRAZIL", -9, -52, "n", 28], ["ARGENTINA", -35, -66, "n", 20],
+  ["UNITED STATES", 41.5, -99, "n", 30], ["CANADA", 60, -110, "n", 28], ["MEXICO", 24, -103, "n", 20], ["CUBA", 21.9, -79, "n", 9], ["BRAZIL", -9, -52, "n", 28], ["ARGENTINA", -35, -66, "n", 20],
   ["UNITED KINGDOM", 53.5, -2, "n", 11], ["FRANCE", 47, 2.4, "n", 14], ["SPAIN", 40, -4, "n", 14], ["GERMANY", 51.3, 10.3, "n", 13], ["ITALY", 43, 12.2, "n", 10],
   ["ROMANIA", 46.6, 25, "n", 11], ["SERBIA", 43.9, 20.7, "n", 8], ["TURKEY", 38.8, 34.5, "n", 16], ["EGYPT", 25.6, 29.2, "n", 16], ["SAUDI ARABIA", 23, 44.5, "n", 16],
-  ["IRAN", 32.5, 54.5, "n", 18], ["SOMALIA", 5.8, 48.6, "n", 11], ["KAZAKHSTAN", 48.8, 68, "n", 22], ["RUSSIA", 64, 100, "n", 40], ["CHINA", 35, 103, "n", 30], ["INDIA", 22, 79, "n", 24], ["JAPAN", 37.2, 138.6, "n", 13],
+  ["IRAN", 32.5, 54.5, "n", 18], ["SOMALIA", 5.8, 48.6, "n", 11], ["KAZAKHSTAN", 48.8, 68, "n", 22], ["RUSSIA", 64, 100, "n", 40], ["CHINA", 35, 103, "n", 30], ["MONGOLIA", 46.5, 104, "n", 16], ["INDIA", 22, 79, "n", 24], ["JAPAN", 37.2, 138.6, "n", 13],
   ["AUSTRALIA", -27, 134, "n", 30], ["SOUTH AFRICA", -30, 23.5, "n", 16],
   ["North Pacific Ocean", 25, -145, "o"], ["North Pacific Ocean", 20, 160, "o"], ["South Pacific Ocean", -30, -125, "o"], ["North Atlantic Ocean", 35, -42, "o"], ["South Atlantic Ocean", -28, -14, "o"],
   ["Indian Ocean", -22, 80, "o"], ["Arctic Ocean", 76, -5, "o"]

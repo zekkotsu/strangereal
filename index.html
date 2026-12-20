@@ -298,7 +298,7 @@
     <label><input type="checkbox" id="follow"> 再生中カメラを機体に追従させる</label>
   </div>
   <div class="hint">ドラッグ:移動 / ホイール:拡大縮小<br>Space:再生・停止 / ← →:前後のミッション</div>
-  <div class="about"><div class="gos"><a class="go" href="?compare">&#9654; 移動距離の比較を見る</a><a class="go" id="world" href="?real">現実世界(X2・AH)</a></div><span>非公式のファン作品です(全作品のネタバレあり)。位置はおおよそで、<a href="https://acecombat.wiki.gg/" target="_blank" rel="noopener">Ace Combat Wiki</a>(CC BY-SA 4.0)などを参考にしました。<span id="src"></span><br>ACE COMBAT™ series &amp; ©Bandai Namco Entertainment Inc.</span></div>
+  <div class="about"><div class="gos"><a class="go" href="?compare">&#9654; 移動距離の比較を見る</a><a class="go" id="world" href="?real">現実世界(X2・AH・INF)</a></div><span>非公式のファン作品です(全作品のネタバレあり)。位置はおおよそで、<a href="https://acecombat.wiki.gg/" target="_blank" rel="noopener">Ace Combat Wiki</a>(CC BY-SA 4.0)などを参考にしました。<span id="src"></span><br>ACE COMBAT™ series &amp; ©Bandai Namco Entertainment Inc.</span></div>
 </aside>
 
 <aside id="right" class="panel">
@@ -320,14 +320,15 @@
 <div id="tip"></div>
 
 <script>
-  // ?real shows the real world, where Ace Combat X2 and Assault Horizon are set; everything else uses the Strangereal map
-  document.write('<script src="' + (new URLSearchParams(location.search).has("real") ? "land_real.js" : "land.js") + '"><\/script>');
+  // ?real (and the shorts of X2 and AH) shows the real world, where Ace Combat X2, Assault Horizon and Infinity are set; everything else uses the Strangereal map
+  window.RW = ((p) => p.has("real") || ["acx2", "acah"].includes(p.get("short")))(new URLSearchParams(location.search));
+  document.write('<script src="' + (RW ? "land_real.js" : "land.js") + '"><\/script>');
 </script>
 <script src="missions.js"></script>
 <script>
 (() => {
   "use strict";
-  const RW = new URLSearchParams(location.search).has("real");
+  const RW = window.RW;
   const W = 4096, PX_DEG = W / 360, R = W / (2 * Math.PI);
   // Flat map: H = height, EQ_Y = row of the equator, LEFT = longitude of the left edge. The Strangereal chart starts
   // at 150E; the real world is cut at the Bering Strait and reaches from 78N to 63S.
@@ -851,7 +852,7 @@
   function buildCards() {
     const all = document.createElement("button");
     all.className = "card all";
-    all.innerHTML = `<div class="no">ALL</div><div><div class="ace">全軌跡 / 通し再生</div><div class="meta">${ES ? "5つの結末" : RW ? "2010 → 2016 年代順" : "1995 → 2040 年代順"}</div></div>`;
+    all.innerHTML = `<div class="no">ALL</div><div><div class="ace">全軌跡 / 通し再生</div><div class="meta">${ES ? "5つの結末" : RW ? "2010 → 2020 年代順" : "1995 → 2040 年代順"}</div></div>`;
     all.onclick = () => select(null, false);
     all.ondblclick = () => startTour();
     cards.appendChild(all);
@@ -1348,7 +1349,7 @@
   if (innerWidth <= 900 && !CMP && !EDIT) setMode(true); // the flat map is too wide for a phone
   if (CMP) {
     window.SR = { games, G, $, select, render, setMode, globeFrame, toScreen, ll2v, vToLL, planeD, legKm };
-    loadScript("compare.js");
+    loadScript(new URLSearchParams(location.search).get("short") === "all" ? "compare_all.js" : "compare.js"); // all eleven aces, 9:16
   } else requestAnimationFrame(tick);
 })();
 </script>
