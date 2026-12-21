@@ -11,7 +11,7 @@
   const EARTH = 40030; // km around
   const opt = new URLSearchParams(location.search);
   // flights that exist only as a short, with a soundtrack of their own (bgm/short_ID.m4a): [seconds, of which after the last mission]
-  const EXTRA = { acx: [31, 3], ac3d: [41, 3], ac3: [44, 3], acx2: [38, 3], acah: [29, 3] }[opt.get("short")];
+  const EXTRA = { acx: [31, 3], ac3d: [41, 3], ac3: [44, 3], acx2: [38, 3], acah: [29, 3], acinf: [43, 2.81] }[opt.get("short")];
   const ORDER = EXTRA ? [opt.get("short")] : ["ac04", "ac5", "zero", "ac6", "ac7", "ac8"]; // by release date
   const LEN = EXTRA ? [EXTRA[0]] : [34, 56, 34, 30, 36, 44]; // seconds per flight; the long routes get more time
   const TAIL = EXTRA ? [EXTRA[1]] : [3, 3, 8, 3, 3, 3]; // of which after the last mission (Zero's song needs room after its climax)
@@ -24,10 +24,10 @@
     zero: "Zero", ac6: "The Liberation of Gracemeria", ac04: "Megalith -Agnus Dei-",
     ac7: "Daredevil", ac8: "Song of Wings -As One-", ac5: "The Unsung War",
     acx: "Operation X", ac3d: "Fighter's Honor (Flying Remix)", ac3: "Transparent Blue",
-    acx2: "Linkage Remix 1", acah: "Dogfight",
+    acx2: "Linkage Remix 1", acah: "Dogfight", acinf: "Blue Skies (INFINITY Remix)",
   };
-  const KANA = { zero: "サイファー", ac04: "メビウス1", ac5: "ブレイズ", ac6: "タリズマン", ac7: "トリガー", ac8: "レックス", acx: "グリフィス1", ac3d: "フェニックス", ac3: "ネモ", acx2: "アンタレス1", acah: "ビショップ" };
-  const NOTE = { ac3: "5つの結末のうち、いちばん長いルート<br>(ウロボロス・ニューコム経由)", acah: "ビショップ本人が飛ぶ<br>ミッションだけの距離" }; // shown under the song
+  const KANA = { zero: "サイファー", ac04: "メビウス1", ac5: "ブレイズ", ac6: "タリズマン", ac7: "トリガー", ac8: "レックス", acx: "グリフィス1", ac3d: "フェニックス", ac3: "ネモ", acx2: "アンタレス1", acah: "ビショップ", acinf: "リーパー" };
+  const NOTE = { ac3: "5つの結末のうち、いちばん長いルート<br>(ウロボロス・ニューコム経由)", acah: "ビショップ本人が飛ぶ<br>ミッションだけの距離", acinf: "入隊前の訓練は<br>距離に含みません" }; // shown under the song
   const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
   const smooth = (x) => { x = clamp(x); return x * x * (3 - 2 * x); };
   const out3 = (x) => 1 - (1 - clamp(x)) ** 3;
@@ -291,13 +291,13 @@
     r.named = r.cum.map((km, i) => (!i ? 1.6 : km === r.cum[i - 1] ? r.hit[i] : timeAt(r, r.cum[i - 1] + 0.35 * (km - r.cum[i - 1]), e)));
   });
   // the moment of each flight that the music peaks (seconds into the flight)
-  const PEAK = { ac04: 4, zero: 24, ac6: 2.2, ac7: 12, ac3d: 14.84, ac3: 14.65, acah: 7.5 };
+  const PEAK = { ac04: 4, zero: 24, ac6: 2.2, ac7: 12, ac3d: 14.84, ac3: 14.65, acah: 7.5, acinf: 23.95 };
 
   function flightFx(r, u, e) {
     const eye = ll2v(G.lat, G.lon, G.dist), g = r.g, peak = u - PEAK[g.id];
     const at = (v) => { const s = toScreen(v, eye); return { x: s.x, y: s.y, ok: s.ok }; };
-    // AC7, 3D, 3, AH: the globe's grid glows
-    if (["ac7", "ac3d", "ac3", "acah"].includes(g.id) && peak > -0.3 && peak < 2.2) {
+    // AC7, 3D, 3, AH, INFINITY: the globe's grid glows
+    if (["ac7", "ac3d", "ac3", "acah", "acinf"].includes(g.id) && peak > -0.3 && peak < 2.2) {
       fx.strokeStyle = rgba(g.color, 0.5 * (peak < 0 ? 1 + peak / 0.3 : (1 - peak / 2.2) ** 1.5)); fx.lineWidth = U * 0.1;
       const poly = (f) => { fx.beginPath(); let on = false; for (let i = 0; i <= 72; i++) { const s = at(f(i)); if (s.ok) on ? fx.lineTo(s.x, s.y) : fx.moveTo(s.x, s.y); on = s.ok; } fx.stroke(); };
       for (let a = -75; a <= 75; a += 15) poly((i) => ll2v(a, i * 5, 1.002));

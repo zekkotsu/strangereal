@@ -219,6 +219,50 @@
   #tip .ms span { color: var(--dim); }
   #tip .ap { color: var(--dim); font-size: 10.5px; margin-top: 3px; }
 
+  /* ---- pilot profile ---- */
+  .pbtn { border: 1px solid var(--c, var(--accent)); color: var(--c, var(--accent)); font-size: 12px; letter-spacing: .2em; }
+  .pbtn:hover { background: color-mix(in srgb, var(--c, var(--accent)) 18%, transparent); }
+  #right .pbtn { display: block; width: 100%; margin-top: 10px; padding: 7px 0; }
+  #ctrl #profS { display: none; }
+  #prof { --hi: #fff; width: min(1040px, 94vw); max-height: 90vh; max-height: 90dvh; padding: 0; overflow: hidden; color: var(--text);
+    background: var(--bg); border: 1px solid var(--line); border-top: 3px solid var(--c); font-family: var(--mono); }
+  #prof[open] { display: flex; flex-direction: column; }
+  #prof::backdrop { background: rgba(0, 4, 10, .72); }
+  .es #prof { --hi: #1f1d1a; }
+  #prof .bar { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px 8px 22px; border-bottom: 1px solid var(--line); font-size: 12px; color: var(--dim); }
+  #prof .bar button { width: 40px; height: 36px; font-size: 22px; line-height: 1; }
+  #prof .bar button:hover { color: var(--hi); }
+  #prof .body { display: grid; grid-template-columns: 320px minmax(0, 1fr); overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--dim) transparent; }
+  #prof .side { padding: 22px; border-right: 1px solid var(--line); }
+  #prof .em { display: grid; place-items: center; }
+  #prof .em img { width: 240px; height: 240px; }
+  #prof .emn { margin-top: 8px; text-align: center; font-size: 13px; }
+  #prof .ths { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 12px; }
+  #prof .ths button { width: 50px; height: 50px; padding: 0; border: 1px solid var(--line); }
+  #prof .ths button.on { border-color: var(--c); }
+  #prof .ths img { width: 100%; height: 100%; display: block; }
+  #prof .craft { display: flex; align-items: center; gap: 14px; margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 16px; color: var(--hi); }
+  #prof .craft svg { width: 76px; height: 76px; flex: none; }
+  #prof .craft small { display: block; font-size: 11.5px; color: var(--dim); }
+  #prof .main { padding: 20px 26px 22px; min-width: 0; }
+  #prof h2 { margin: 0; font-size: 46px; line-height: 1.1; letter-spacing: .06em; color: var(--hi); }
+  #prof .call { margin-top: 4px; font-size: 15px; color: var(--c); display: flex; flex-wrap: wrap; gap: 2px 22px; }
+  .es #prof .call, .es #prof .ep b, .es #prof .dist b, .es .pbtn { color: color-mix(in srgb, var(--c, var(--accent)) 75%, #1f1d1a); }
+  #prof .eps { display: flex; flex-wrap: wrap; gap: 12px 28px; margin: 18px 0 0; padding: 0; list-style: none; }
+  #prof .ep b { display: block; font-size: 22px; line-height: 1.3; color: var(--c); }
+  #prof .ep span { font-size: 11.5px; color: var(--dim); }
+  #prof dl { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 7px 12px; margin: 20px 0 0; font-size: 13.5px; line-height: 1.5; }
+  #prof dt { color: var(--dim); }
+  #prof dd { margin: 0; }
+  #prof .dist b { font-size: 26px; line-height: 1; color: var(--c); font-variant-numeric: tabular-nums; }
+  #prof .dist small { display: block; margin-top: 2px; font-size: 12px; line-height: 1.5; color: var(--dim); }
+  #prof h3 { margin: 24px 0 4px; font-size: 14px; color: var(--hi); }
+  #prof .wm { display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 9fr) minmax(0, 12fr); gap: 0 16px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 12.5px; line-height: 1.5; }
+  #prof .wm b { font-size: 14px; color: var(--hi); }
+  #prof .wm small { display: block; font-size: 11.5px; color: var(--dim); }
+  #prof .note { margin: 20px 0 0; font-size: 11px; line-height: 1.7; color: var(--dim); }
+  #prof .note a { color: var(--accent); }
+
   /* a low desktop window: nine cards and the notes still fit */
   @media (min-width: 901px) and (max-height: 900px) {
     #left { padding-top: 10px; padding-bottom: 8px; }
@@ -256,6 +300,19 @@
     .about .go { padding: 3px 8px; font-size: 11px; }
     #ctrl { grid-row: auto; }
     #ctrl #play { width: 46px; height: 42px; }
+    #ctrl #profS { display: block; width: auto; height: 38px; margin-left: auto; padding: 0 12px; border-color: var(--c); color: var(--c); font-size: 12px; letter-spacing: .08em; }
+    #ctrl #profS[hidden] { display: none; }
+    #prof { width: 100vw; max-width: none; height: 100vh; height: 100dvh; max-height: none; margin: 0; border-width: 3px 0 0; }
+    #prof .bar { padding-left: 16px; }
+    #prof .body { display: block; }
+    #prof .side { padding: 14px 16px 0; border: 0; }
+    #prof .em img { width: 212px; height: 212px; }
+    #prof .craft { margin-top: 14px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+    #prof .craft svg { width: 56px; height: 56px; }
+    #prof .main { padding: 16px 16px 28px; }
+    #prof h2 { font-size: 36px; }
+    #prof dl { grid-template-columns: 78px minmax(0, 1fr); }
+    #prof .wm { grid-template-columns: 1fr; gap: 2px; }
     #now .n { font-size: 20px; }
     #now .t { font-size: 15px; }
     #now .m { font-size: 10.5px; overflow: hidden; text-overflow: ellipsis; }
@@ -302,7 +359,7 @@
 </aside>
 
 <aside id="right" class="panel">
-  <header><div class="gt" id="gt"></div><div class="gs" id="gs"></div></header>
+  <header><div class="gt" id="gt"></div><div class="gs" id="gs"></div><button class="pbtn" id="profL">プロフィール</button></header>
   <div id="list"></div>
 </aside>
 
@@ -312,6 +369,7 @@
     <button id="play" title="再生 / 停止">&#9654;</button>
     <button id="next" title="次のミッション">&#9654;&#9654;</button>
     <button id="speed" title="再生速度">x1</button>
+    <button id="profS" hidden>プロフィール</button>
   </div>
   <div id="now"><span class="n" id="nn"></span><span class="t" id="nt"></span><span class="m" id="nm"></span></div>
   <div id="bar"><div class="track"></div><div class="fill" id="fill"></div><div id="ticks"></div></div>
@@ -319,12 +377,18 @@
 
 <div id="tip"></div>
 
+<dialog id="prof" aria-labelledby="profT">
+  <div class="bar"><span id="profT"></span><button id="profX" aria-label="閉じる">&times;</button></div>
+  <div class="body" id="profB"></div>
+</dialog>
+
 <script>
-  // ?real (and the shorts of X2 and AH) shows the real world, where Ace Combat X2, Assault Horizon and Infinity are set; everything else uses the Strangereal map
-  window.RW = ((p) => p.has("real") || ["acx2", "acah"].includes(p.get("short")))(new URLSearchParams(location.search));
+  // ?real (and the shorts of these three) shows the real world, where Ace Combat X2, Assault Horizon and Infinity are set; everything else uses the Strangereal map
+  window.RW = ((p) => p.has("real") || ["acx2", "acah", "acinf"].includes(p.get("short")))(new URLSearchParams(location.search));
   document.write('<script src="' + (RW ? "land_real.js" : "land.js") + '"><\/script>');
 </script>
 <script src="missions.js"></script>
+<script src="profiles.js"></script>
 <script>
 (() => {
   "use strict";
@@ -949,6 +1013,7 @@
   function select(g, autoplay, instant) {
     sel = g; hudKey = ""; dwell = 0;
     $("right").style.display = g ? "" : "none";
+    $("profS").hidden = !g;
     if (g) {
       $("gpEdge").setAttribute("d", planeD(g.shape, g.sweep));
       $("gpBody").setAttribute("d", planeD(g.shape, g.sweep));
@@ -988,7 +1053,7 @@
     seek(Math.round((e.clientX - r.left) / r.width * (sel.main.length - 1)));
   });
   addEventListener("keydown", (e) => {
-    if (CMP) return;
+    if (CMP || prof.open) return;
     if (e.code === "Space") { e.preventDefault(); togglePlay(); }
     else if (e.code === "ArrowLeft") $("prev").click();
     else if (e.code === "ArrowRight") $("next").click();
@@ -996,6 +1061,50 @@
   addEventListener("resize", () => { fitGame(sel, false); globeResize(); });
   $("mMap").onclick = () => setMode(false);
   $("mGlobe").onclick = () => setMode(true);
+
+  // ---------- pilot profile ----------
+  const prof = $("prof");
+  let profHold = null; // what was running when the profile opened
+  const profOf = (g) => window.PROFILES[g.id.startsWith("ac3-") ? "ac3" : g.id];
+  function openProfile() {
+    const g = sel, p = g && profOf(g);
+    if (!p || prof.open) return;
+    const km = g.main.reduce((a, m, i) => i ? a + legKm(g.main[i - 1], m) : 0, 0);
+    const pic = (e) => `emblems/web/${e[0]}.webp`;
+    const row = (k, v, c) => v ? `<dt>${k}</dt><dd${c ? ` class="${c}"` : ""}>${v}</dd>` : "";
+    prof.style.setProperty("--c", g.color);
+    $("profT").textContent = g.title;
+    $("profB").innerHTML = `<div class="side">
+        <div class="em"><img id="profE" alt=""></div><div class="emn" id="profN"></div>
+        ${p.emblems.length > 1 ? `<div class="ths">${p.emblems.map((e) => `<button type="button" aria-label="${e[1]}" title="${e[1]}"><img src="${pic(e)}" alt=""></button>`).join("")}</div>` : ""}
+        <div class="craft"><svg viewBox="-58 -58 116 116" aria-hidden="true"><path class="pl-body" d="${planeD(g.shape, 0)}" stroke="${g.color}"/></svg><div><small>${g.craftIs || (ES ? "象徴の機体" : "パッケージ機")}</small>${g.craft}</div></div>
+      </div>
+      <div class="main">
+        <h2>${g.ace}</h2>
+        <div class="call"><span>コールサイン ${p.call}</span><span>TACネーム ${p.tac || "不明"}</span></div>
+        ${p.names.length ? `<ul class="eps">${p.names.map(([n, who]) => `<li class="ep"><b>${n}</b><span>${who}</span></li>`).join("")}</ul>` : ""}
+        <dl>${row("名前", p.real)}${row("所属", p.units.join("<br>"))}${row("拠点", p.base)}${row("管制", p.awacs)}${row(ES ? "ルート" : "参加した戦い", `${g.war}(${g.span})`)}${row("移動距離", `<b>${Math.round(km).toLocaleString("en-US")}</b> km<small>${g.main.length}ミッションの地点を順番に直線でつないだ合計${p.route && !g.id.startsWith("ac3-") ? `<br>${p.route}` : ""}</small>`, "dist")}</dl>
+        <h3>僚機・編隊員</h3>
+        ${p.wing.map(([c, n, pos, ac, fate]) => `<div class="wm"><div><b>${c}</b>${n ? `<small>${n}</small>` : ""}</div><div>${pos || ""}${ac ? `<small>${ac}</small>` : ""}</div><div>${fate || ""}</div></div>`).join("")}
+        <p class="note">エンブレムは公式のデザインをAIで描き直したもので、細部が違うことがあります。<br>参考: ${p.src.map((s) => `<a href="https://acecombat.wiki.gg/wiki/${encodeURIComponent(s)}" target="_blank" rel="noopener">${s.replace(/_/g, " ")}</a>`).join("、")}(Ace Combat Wiki)、<a href="https://ja.wikipedia.org/wiki/${encodeURIComponent(p.ja)}" target="_blank" rel="noopener">Wikipedia</a></p>
+      </div>`;
+    const ths = [...prof.querySelectorAll(".ths button")];
+    const show = (i) => {
+      $("profE").src = pic(p.emblems[i]); $("profE").alt = p.emblems[i][1] + "のエンブレム"; $("profN").textContent = p.emblems[i][1];
+      ths.forEach((b, j) => { b.classList.toggle("on", i === j); b.setAttribute("aria-pressed", i === j); });
+    };
+    ths.forEach((b, i) => (b.onclick = () => show(i)));
+    show(Math.max(0, p.emblems.findIndex((e) => g.id.startsWith("ac3-" + e[0].slice(0, 4))))); // on the Ace Combat 3 page, the side of the chosen route
+    profHold = { playing, tour };
+    playing = tour = false;
+    renderHud();
+    prof.showModal();
+    $("profB").scrollTop = 0;
+  }
+  prof.addEventListener("close", () => { ({ playing, tour } = profHold); renderHud(); });
+  prof.addEventListener("click", (e) => { if (e.target === prof) prof.close(); }); // the backdrop
+  $("profX").onclick = () => prof.close();
+  $("profL").onclick = $("profS").onclick = openProfile;
 
   function tick(t) {
     const dt = Math.min(t - lastT, 100); lastT = t;
