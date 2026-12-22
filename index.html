@@ -384,7 +384,7 @@
 
 <script>
   // ?real (and the shorts of these three) shows the real world, where Ace Combat X2, Assault Horizon and Infinity are set; everything else uses the Strangereal map
-  window.RW = ((p) => p.has("real") || ["acx2", "acah", "acinf"].includes(p.get("short")))(new URLSearchParams(location.search));
+  window.RW = ((p) => p.has("real") || ["acx2", "acah", "acinf", "endreal"].includes(p.get("short") || p.get("movie")))(new URLSearchParams(location.search));
   document.write('<script src="' + (RW ? "land_real.js" : "land.js") + '"><\/script>');
 </script>
 <script src="missions.js"></script>
@@ -417,8 +417,8 @@
 
   const svg = $("svg"), stage = $("stage"), view = $("view");
   // Three quick clicks on the title open (or close) the hidden Ace Combat 3 page.
-  // (the short of Ace Combat 3 borrows the hidden page's colours: its one route, in the page's orange)
-  const ES3 = new URLSearchParams(location.search).get("short") === "ac3";
+  // (the short and the movie flight of Ace Combat 3 borrow the hidden page's colours: its one route, in the page's orange)
+  const ES3 = ((p) => p.get("short") === "ac3" || p.get("movie") === "ac3")(new URLSearchParams(location.search));
   const ES = ES3 || new URLSearchParams(location.search).has("electrosphere");
   const games = RW ? window.REAL : ES3 ? window.GAMES.filter((g) => g.id === "ac3").map((g) => ({ ...g, color: "#e0782a" })) : ES ? window.ELECTRO : window.GAMES;
   if (!RW) document.querySelector("#left h1").addEventListener("click", (e) => { if (e.detail === 3) location.href = ES ? "./" : "?electrosphere"; });
@@ -924,7 +924,7 @@
       const b = document.createElement("button");
       b.className = "card"; b.style.setProperty("--c", g.color);
       b.innerHTML = `<div class="no">${g.no}</div><div><div class="ace">${g.label || g.ace}</div><div class="meta">${g.war} / ${g.span}</div></div>`;
-      b.onclick = () => select(g, true);
+      b.onclick = () => select(g, false);
       g.card = b; cards.appendChild(b);
     });
     cards.firstChild.dataset.all = "1";
@@ -938,8 +938,8 @@
       $("gs").textContent = ES ? "シミュレーションの中の、5つの結末" : `${games.length}つの戦争、${games.length}人のエースの軌跡`;
       const d = document.createElement("div"); d.className = "legend";
       d.innerHTML = games.map((g) => `<div><i style="background:${g.color}"></i><b>${g.label || g.ace}</b> — ${g.title}<br><span style="margin-left:30px">${g.war} ${g.span} / ${g.main.length}ミッション</span></div>`).join("") +
-        (ES ? `<div style="margin-top:10px">ネモは人工知能で、この戦争はすべてシミュレーションの中の出来事です。通常の表示と移動距離の比較には、いちばん長くなった3番のルートだけを入れています。<br>左のルートを選ぶと軌跡を再生します。位置はブリーフィングからのおおよそです。</div>`
-          : `<div style="margin-top:10px">左の作品を選ぶと軌跡を再生します。再生ボタンで年代順の通し再生。</div>`);
+        (ES ? `<div style="margin-top:10px">ネモは人工知能で、この戦争はすべてシミュレーションの中の出来事です。通常の表示と移動距離の比較には、いちばん長くなった3番のルートだけを入れています。<br>左のルートを選ぶと全軌跡を表示し、再生ボタンで最初から再生します。位置はブリーフィングからのおおよそです。</div>`
+          : `<div style="margin-top:10px">左の作品を選ぶと全軌跡を表示し、再生ボタンで最初から再生します。この画面の再生ボタンは年代順の通し再生です。</div>`);
       list.appendChild(d);
       return;
     }

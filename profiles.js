@@ -6,6 +6,10 @@
 // names   -> epithets: [name, who uses it].
 // wing    -> wingmen: [callsign, name, position, aircraft, what happened]; null when no source says.
 // emblems -> [file in emblems/web, whose emblem]; the first one is shown large.
+// known   -> the one epithet of the movie's profile, when not the first of names ("" for none).
+// movie   -> the large emblem of the movie, when not the first of emblems.
+// badge   -> a second, small emblem at the lower right of the large one in the movie (file in emblems/movie).
+// big     -> the name in large letters in the movie, when the game's ace name is not a TAC name or callsign.
 // src     -> pages of https://acecombat.wiki.gg/wiki/<src>; ja -> Japanese Wikipedia article.
 window.PROFILES = {
   zero: {
@@ -18,6 +22,7 @@ window.PROFILES = {
     awacs: "イーグルアイ", emblems: [["galm", "ガルム隊"]], src: ["Cipher", "Galm_Team", "Larry_Foulke", "Patrick_James_Beckett"], ja: "エースコンバット・ゼロ ザ・ベルカン・ウォー"
   },
   ac3d: {
+    movie: "phoenix",
     route: "分岐は代表の1ルート",
     call: "スカーフェイス1", tac: "フェニックス", units: ["ユージア同盟空軍 第37空軍 第18戦闘航空団 特殊戦術戦闘飛行隊 第1小隊「スカーフェイス」 1番機"], base: null,
     names: [],
@@ -34,6 +39,7 @@ window.PROFILES = {
     awacs: "スカイアイ", emblems: [["mobius", "メビウス隊"]], src: ["Mobius_1", "Mobius_Squadron"], ja: "エースコンバット04 シャッタードスカイ"
   },
   ac5: {
+    known: "ラーズグリーズの悪魔",
     route: "分岐は代表の1ルート",
     call: "ウォードッグ1 → ラーズグリーズ1", tac: "ブレイズ", units: ["オーシア国防空軍 第108戦術戦闘飛行隊 サンド島分遣隊「ウォードッグ」", "ラーズグリーズ戦闘機部隊 1番機"], base: "サンド島基地 → 空母ケストレル",
     names: [["ブービー", "バートレット"], ["ラーズグリーズの悪魔", "ユークトバニア軍"], ["ラーズグリーズ海峡の英雄", "オーシア軍の将兵"], ["ラーズグリーズの亡霊", "事情を知らない人々"]],
@@ -53,6 +59,8 @@ window.PROFILES = {
     awacs: "ゴーストアイ", emblems: [["garuda", "ガルーダ隊"]], src: ["Talisman", "Garuda_Team"], ja: "エースコンバット6 解放への戦火"
   },
   ac7: {
+    known: "大馬鹿野郎",
+    badge: "trigger", // the strikes large, his own emblem small
     call: "メイジ2 → スペア15 → ストライダー1", tac: "トリガー", units: ["第508戦術戦闘飛行隊「メイジ」 2番機", "第444航空基地飛行隊「スペア」 15番機", "長距離戦略打撃群 第124戦術戦闘飛行隊「ストライダー」 1番機"], base: "フォートグレイス基地 → 第444航空基地 → 各地",
     names: [["3本線", "敵味方の双方"], ["罪線", "スペア隊で尾翼に引かれた線"], ["大馬鹿野郎", "バンドッグ、エイブリルたち"]],
     wing: [
@@ -74,6 +82,8 @@ window.PROFILES = {
     awacs: "クラックス(通信士 ユジーン・ソラーノ)", emblems: [["gryphus", "グリフィス隊"]], src: ["Gryphus_1", "Gryphus_Squadron"], ja: "エースコンバットX スカイズ・オブ・デセプション"
   },
   ac8: {
+    known: "シーヴの翼",
+    movie: "fivewings", badge: "joker", // the wings large, the squadron small
     call: "ジョーカー1", tac: "レックス", units: ["FCU海軍 第6空母航空団 第830艦隊航空隊 第2飛行隊「ジョーカー」 1番機"], base: "空母エンデュランス",
     names: [["シーヴの翼", "ジャン・コープから継承"], ["五枚羽", "味方"], ["希望の手", "味方"], ["砕命の五指", "ソトア軍"], ["レイ", "ターシャ、バクスター"]],
     wing: [
@@ -100,6 +110,7 @@ window.PROFILES = {
     awacs: null, emblems: [["upeo", "UPEO"], ["general", "ゼネラルリソース"], ["neucom", "ニューコム"], ["ouroboros", "ウロボロス"]], src: ["Nemo", "Ace_Combat_3:_Electrosphere"], ja: "エースコンバット3 エレクトロスフィア"
   },
   acx2: {
+    known: "",
     route: "分岐は代表の1ルート",
     call: "アンタレス1", tac: null, units: ["マーティネズ・セキュリティー社 M42飛行中隊 第2小隊「アンタレス」 1番機"], base: null,
     names: [["赤いサソリ", "ヴァラヒア兵"]],
@@ -107,6 +118,7 @@ window.PROFILES = {
     awacs: "カノープス(フレドリック・バーフォード中佐)", emblems: [["antares", "アンタレス隊"]], src: ["Antares_One", "Antares_Squadron"], ja: "エースコンバットX2 ジョイントアサルト"
   },
   acah: {
+    big: "WARWOLF 1", // Bishop is his surname
     route: "ビショップ本人が飛ぶミッションだけ",
     call: "ウォーウルフ1", tac: null, real: "ウィリアム・ビショップ 中佐", units: ["アメリカ空軍 / NATO連合軍 第108任務部隊「ウォーウルフ」 1番機"], base: null,
     names: [],
@@ -114,6 +126,7 @@ window.PROFILES = {
     awacs: "マジック", emblems: [["warwolf", "ウォーウルフ隊"]], src: ["William_Bishop", "Warwolf_Squadron"], ja: "エースコンバット アサルト・ホライゾン"
   },
   acinf: {
+    known: "リボン付きの死神",
     route: "入隊前の訓練は含まない",
     call: "ボーンアロー4 → ボーンアロー1", tac: "リーパー", units: ["アローズ社「ボーンアロー隊」", "国連軍 タスクフォース118「アローブレイズ」"], base: "サンディエゴ",
     names: [["死神", "敵味方の双方"], ["リボン付き", "∞マークを受け継いだあと"], ["リボンちゃん", "蝶使い"]],

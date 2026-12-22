@@ -2,22 +2,34 @@
 // Everything on screen is a pure function of the time t, so it can be scrubbed and exported
 // frame by frame. bgm/mix.m4a (tools/make_bgm.js) follows the same timeline.
 // ?short=ac04 (ac5, zero, ...) instead of ?compare shows that flight alone, for a 9:16 screen.
+// ?compare&movie=zero: that ace's profile (PROF seconds) and then the flight, 16:9 (needs emblems/movie, not public).
+// The parts of the full movie around those: movie=open (notice and title), movie=end (bar race, summary and the
+// Strangereal routes) and movie=endreal (the real-world routes); tools/make_movie_full.js joins them all.
 // URL options: &t=SECONDS starts there paused, &export hides the start button.
 (async () => {
   "use strict";
   const { games, G, $, select, render, setMode, globeFrame, toScreen, ll2v, vToLL, planeD, legKm } = window.SR;
-  const NOTICE = 7, INTRO = 27, // end times of the notice and the title
-     RACE = 26, ENDING = 8, LAP = 36;
+  const MOVIE = new URLSearchParams(location.search).get("movie"), PROF = 6; // seconds of the profile before a flight
+  const EARLY = ["ac04", "ac5", "ac6", "ac8", "acah", "acinf"]; // songs that start with the profile, as in tools/make_movie_bgm.js
+  const FULL = { ac3: "ACE COMBAT 3 electrosphere", acah: "ACE COMBAT ASSAULT HORIZON", acinf: "ACE COMBAT INFINITY" }; // full titles, where not title + sub
+  const PART = ["open", "end", "endreal"].includes(MOVIE) ? MOVIE : null; // a part of the full movie, not one ace
+  const ALL = ["ac3", "ac04", "ac5", "zero", "acx", "ac6", "acx2", "ac3d", "acah", "acinf", "ac7", "ac8"]; // the full movie, by release date
+  const NOTICE = PART === "open" ? 7 : MOVIE ? 0 : 7, INTRO = PART === "open" ? 27 : PART ? 0 : MOVIE ? PROF : 27, // end times of the notice and the title
+     RACE = 26, ENDING = 8, LAP = PART === "end" ? 24 : PART === "endreal" ? 12 : 36;
   const EARTH = 40030; // km around
   const opt = new URLSearchParams(location.search);
   // flights that exist only as a short, with a soundtrack of their own (bgm/short_ID.m4a): [seconds, of which after the last mission]
   const EXTRA = { acx: [31, 3], ac3d: [41, 3], ac3: [44, 3], acx2: [38, 3], acah: [29, 3], acinf: [43, 2.81] }[opt.get("short")];
-  const ORDER = EXTRA ? [opt.get("short")] : ["ac04", "ac5", "zero", "ac6", "ac7", "ac8"]; // by release date
-  const LEN = EXTRA ? [EXTRA[0]] : [34, 56, 34, 30, 36, 44]; // seconds per flight; the long routes get more time
-  const TAIL = EXTRA ? [EXTRA[1]] : [3, 3, 8, 3, 3, 3]; // of which after the last mission (Zero's song needs room after its climax)
+  // one flight on its own (?compare&movie=ID): [seconds, of which after the last mission], as in the shorts and the main movie
+  const ONE = { zero: [34, 8], ac04: [34, 3], ac5: [56, 3], ac6: [30, 3], ac7: [36, 3], ac8: [44, 3],
+    acx: [31, 3], ac3d: [41, 3], ac3: [44, 3], acx2: [38, 3], acah: [29, 3], acinf: [43, 2.81] };
+  const ORDER = EXTRA ? [opt.get("short")] : PART ? [] : MOVIE ? [MOVIE] : ["ac04", "ac5", "zero", "ac6", "ac7", "ac8"]; // by release date
+  const LEN = EXTRA ? [EXTRA[0]] : PART ? [] : MOVIE ? [ONE[MOVIE][0]] : [34, 56, 34, 30, 36, 44]; // seconds per flight; the long routes get more time
+  const TAIL = EXTRA ? [EXTRA[1]] : PART ? [] : MOVIE ? [ONE[MOVIE][1]] : [3, 3, 8, 3, 3, 3]; // of which after the last mission (Zero's song needs room after its climax)
   const LAND = LEN.map((x, i) => x - TAIL[i]);
   const START = LEN.map((_, i) => INTRO + LEN.slice(0, i).reduce((a, b) => a + b, 0));
-  const RACE_AT = START.at(-1) + LEN.at(-1), LAP_AT = RACE_AT + RACE + ENDING, TOTAL = LAP_AT + LAP;
+  const RACE_AT = PART === "open" ? INTRO : PART === "end" ? 0 : PART ? -(RACE + ENDING) : START.at(-1) + LEN.at(-1);
+  const LAP_AT = RACE_AT + RACE + ENDING, TOTAL = PART === "open" || (MOVIE && !PART) ? RACE_AT : LAP_AT + LAP;
   const LIGHT = document.body.classList.contains("es"); // Ace Combat 3's off-white look
   const SHORT = ORDER.indexOf(opt.get("short")); // which flight, or -1 for the whole presentation
   const SONG = {
@@ -41,11 +53,20 @@
     for (let i = 1; i < g.main.length; i++) cum.push(cum[i - 1] + legKm(g.main[i - 1], g.main[i]));
     R[g.id] = { g, cum, km: cum[cum.length - 1] };
   });
+  // the full movie also needs the aces of the other map: their distances only, as they are not drawn on this globe
+  if (PART) [...window.GAMES, ...window.REAL].forEach((g) => {
+    if (R[g.id]) return;
+    const m = g.missions.filter((x) => !x.alt), cum = [0];
+    for (let i = 1; i < m.length; i++) cum.push(cum[i - 1] + legKm(m[i - 1], m[i]));
+    R[g.id] = { g, cum, km: cum.at(-1) };
+  });
   // the flights (and the exported video) are the six of the published movie; the web page also races Ace Combat 3, X and 3D
   const fly = ORDER.map((id) => R[id]);
-  const RACERS = opt.has("export") || SHORT >= 0 ? ORDER : ["ac3", "ac04", "ac5", "zero", "acx", "ac6", "ac3d", "ac7", "ac8"];
+  const RACERS = PART === "endreal" ? ["acx2", "acah", "acinf"] : PART ? ALL : opt.has("export") || SHORT >= 0 ? ORDER : ["ac3", "ac04", "ac5", "zero", "acx", "ac6", "ac3d", "ac7", "ac8"];
   const aces = RACERS.map((id) => R[id]);
   const longest = [...aces].sort((a, b) => a.km - b.km).at(-1);
+  const onGlobe = aces.filter((r) => games.includes(r.g)); // the routes drawn on this map
+  const TITLED = PART === "open" ? ALL : ORDER; // the aces on the title
   // distance flown -> mission position (index + fraction); skips missions at the same spot
   function posAt(r, km) {
     if (km >= r.km) return r.g.main.length - 1;
@@ -98,7 +119,7 @@
     #c-card { left: calc(3.2 * var(--u)); top: calc(3.2 * var(--u)); width: calc(38 * var(--u)); padding: calc(.2 * var(--u)) 0 calc(.4 * var(--u)) calc(1.6 * var(--u)); text-shadow: 0 0 calc(.6 * var(--u)) #000; }
     #c-card::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: calc(.4 * var(--u)); background: var(--c); transform: scaleY(var(--k, 1)); transform-origin: 50% 0; }
     #c-card .g { font-size: calc(1.9 * var(--u)); letter-spacing: .22em; color: var(--c); font-weight: 700; }
-    #c-card .n { font-size: calc(6 * var(--u)); line-height: 1.1; font-weight: 700; letter-spacing: .06em; }
+    #c-card .n { font-size: calc(6 * var(--u)); line-height: 1.1; font-weight: 700; letter-spacing: .06em; white-space: nowrap; }
     #c-card .w { white-space: nowrap; font-size: calc(1.45 * var(--u)); color: #cfe6f2; letter-spacing: .06em; line-height: 1.6; }
     #c-song { left: calc(5.2 * var(--u)); top: calc(16.6 * var(--u)); font-size: calc(1.6 * var(--u)); letter-spacing: .1em; color: var(--c); text-shadow: 0 0 calc(.5 * var(--u)) #000; }
     #c-flight { background: linear-gradient(90deg, rgba(3,7,14,.8), rgba(3,7,14,.35) 24%, transparent 42%), linear-gradient(0deg, rgba(3,7,14,.6), transparent 26%); }
@@ -154,6 +175,13 @@
     #c-end .row:has(> :nth-child(9)) .one b { margin-top: calc(1.6 * var(--u)); }
     ${aces.length > 8 ? `#c-race .nm b { font-size: calc(2.1 * var(--u)); } #c-race .nm i { font-size: calc(1.2 * var(--u)); }
     #c-race .pl { width: calc(4.7 * var(--u)); height: calc(4.7 * var(--u)); }` : ""}
+    ${aces.length > 10 ? `#c-race .nm b { font-size: calc(1.95 * var(--u)); } #c-race .nm i { display: none; }
+    #c-race .pl { width: calc(3.4 * var(--u)); height: calc(3.4 * var(--u)); } #c-race .val { font-size: calc(1.8 * var(--u)); }
+    #c-end { top: 17%; } #c-end .row { flex-wrap: wrap; width: calc(86 * var(--u)); margin-left: auto; margin-right: auto; row-gap: calc(2.4 * var(--u)); margin-top: calc(2.6 * var(--u)); }
+    #c-end .row .one { width: calc(13.4 * var(--u)) !important; } #c-end .row .one svg { width: calc(5.4 * var(--u)); height: calc(5.4 * var(--u)); }
+    #c-end .row .one b { font-size: calc(1.9 * var(--u)) !important; margin-top: calc(.5 * var(--u)) !important; white-space: nowrap; } #c-end .row .one span { font-size: calc(2.3 * var(--u)) !important; }` : ""}
+    ${TITLED.length > 6 ? `#c-intro .row { top: 56%; flex-wrap: wrap; width: calc(88 * var(--u)); margin: 0 auto; row-gap: calc(1.6 * var(--u)); }
+    #c-intro .one { width: calc(12.6 * var(--u)); } #c-intro .one svg { width: calc(5 * var(--u)); height: calc(5 * var(--u)); } #c-intro .one p { font-size: calc(1.8 * var(--u)); }` : ""}
     #c-end .one small { font-size: .55em; }
     #c-end .one i { font-style: normal; font-size: calc(1.3 * var(--u)); color: #9fc4d8; }
     #c-end .d { font-size: calc(1.2 * var(--u)); color: #9fc4d8; margin-top: calc(3 * var(--u)); letter-spacing: .08em; line-height: 1.8; }
@@ -168,6 +196,19 @@
     #c-shot::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 22%, rgba(3,9,18,.6) 40%, rgba(3,9,18,.6) 52%, transparent 70%), radial-gradient(ellipse at 50% 50%, transparent 45%, rgba(3,7,14,.75)), rgba(0,40,80,.18); }
     #c-notice div { text-shadow: 0 0 calc(.5 * var(--u)) #000, 0 0 calc(.2 * var(--u)) #000; position: absolute; left: 0; right: 0; top: 36%; text-align: center; line-height: 2; font-size: calc(2 * var(--u)); letter-spacing: .06em; color: #cfe6f2; }
     #c-notice b { display: block; font-size: calc(1.6 * var(--u)); letter-spacing: .6em; text-indent: .6em; color: #ffe08a; margin-bottom: calc(1 * var(--u)); }
+    #c-note:empty { display: none; }
+    #c-note { left: calc(5.2 * var(--u)); top: calc(19.4 * var(--u)); font-size: calc(1.5 * var(--u)); line-height: 1.5; color: #cfe6f2; text-shadow: 0 0 calc(.6 * var(--u)) #000; }
+    #c-prof { --x: 47; text-shadow: 0 0 calc(.8 * var(--u)) #000, 0 0 calc(.3 * var(--u)) #000; }
+    #c-prof > * { position: absolute; }
+    #c-prof .em { left: calc(8.5 * var(--u)); top: calc(50% - 16 * var(--u)); width: calc(32 * var(--u)); height: calc(32 * var(--u)); object-fit: contain; }
+    #c-prof .jet { left: calc(50 * var(--u)); top: calc(50% - 30 * var(--u)); width: calc(60 * var(--u)); height: calc(60 * var(--u)); }
+    #c-prof .jet path { fill: var(--c); stroke: none; }
+    #c-prof .tx { left: calc(var(--x) * var(--u)); top: 47%; width: calc(50 * var(--u)); transform: translateY(-50%); }
+    #c-prof .g { font-size: calc(2.2 * var(--u)); letter-spacing: .2em; color: var(--c); font-weight: 700; }
+    #c-prof .n { font-size: calc(9.6 * var(--u)); line-height: 1.05; font-weight: 700; letter-spacing: .05em; white-space: nowrap; }
+    #c-prof .bd { left: calc(27.5 * var(--u)); top: calc(50% - 1 * var(--u)); width: calc(14 * var(--u)); height: calc(14 * var(--u)); object-fit: contain; filter: drop-shadow(0 0 calc(.6 * var(--u)) rgba(0,0,0,.8)); }
+    #c-prof .n i { font-style: normal; display: inline-block; }
+    #c-prof .ep { margin-top: calc(1.2 * var(--u)); font-size: calc(4.6 * var(--u)); font-weight: 700; line-height: 1.2; color: var(--c); transform-origin: 0 100%; white-space: nowrap; }
     #c-back { position: fixed; top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); z-index: 30; padding: 8px 12px; border: 1px solid #2c5a78; background: rgba(3,7,14,.7); color: #9fd8ff; font: 14px "BIZ UDPGothic", "Yu Gothic UI", sans-serif; text-decoration: none; }
     #c-go { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; background: rgba(3,7,14,.6); cursor: pointer; text-align: center; letter-spacing: .2em; font-size: max(20px, calc(2 * var(--u))); color: #7fd6ff; }`;
   if (SHORT >= 0) {
@@ -199,18 +240,44 @@
     .es #c-km { bottom: calc(19.6 * var(--u)); }
     .es #gplane svg { filter: drop-shadow(0 0 calc(.3 * var(--u)) rgba(0,0,0,.5)); }`;
   }
+  if (MOVIE && LIGHT) {
+    // Ace Combat 3's off-white look, as in its short, laid out for 16:9
+    css.textContent += `
+    .es #c-flight { background: none; }
+    .es #cmp, .es #cmp .w, .es #cmp .l, .es #c-note { color: #34312d; }
+    .es #c-card .n, .es #c-mis .t, .es #c-km .v, .es #c-prof .n, .es #c-board .r b { color: #1f1d1a; }
+    .es #c-mis .pos, .es #c-km .h { color: #85807a; }
+    .es #cmp > div, .es #cmp .sc > div, .es #c-prof > * { text-shadow: none; }
+    .es #c-card, .es #c-mis, .es #c-km, .es #c-song, .es #c-note, .es #c-board .r { background: rgba(236,233,227,.93); box-shadow: 0 calc(.2 * var(--u)) calc(1 * var(--u)) rgba(0,0,0,.14); }
+    .es #c-card { padding: calc(.8 * var(--u)) calc(1.6 * var(--u)) calc(1 * var(--u)) calc(2 * var(--u)); width: auto; }
+    .es #c-song, .es #c-note { left: calc(3.2 * var(--u)); width: calc(30 * var(--u)); box-sizing: border-box; padding: calc(.5 * var(--u)) calc(1.6 * var(--u)); box-shadow: none; }
+    .es #c-song { top: calc(17.4 * var(--u)); }
+    .es #c-note { top: calc(20.4 * var(--u)); }
+    .es #c-mis, .es #c-km { box-sizing: border-box; padding: calc(.7 * var(--u)) calc(1.6 * var(--u)); }
+    .es #c-mis { width: calc(36 * var(--u)); }
+    .es #gplane svg { filter: drop-shadow(0 0 calc(.3 * var(--u)) rgba(0,0,0,.5)); }
+    .es #c-prof .em, .es #c-prof .bd { filter: drop-shadow(0 0 calc(.12 * var(--u)) rgba(40,36,32,.75)) drop-shadow(0 calc(.3 * var(--u)) calc(.9 * var(--u)) rgba(0,0,0,.3)) !important; }
+    .es #c-prof .jet path { opacity: .6; }`;
+  }
   document.head.appendChild(css);
   const jet = (g) => `<svg viewBox="-57 -57 114 114"><path class="pl-edge" d="${planeD(g.shape)}"/><path class="pl-body" d="${planeD(g.shape)}" stroke="${g.color}"/></svg>`;
   const tag = (g) => `<u class="no">${g.no}</u>${g.ace}`; // series number and name
+  function profHTML(g) {
+    const p = window.PROFILES[g.id], ep = p.known ?? (p.names[0] || [""])[0];
+    return `<div id="c-prof" class="sc" style="--c:${g.color}"><svg class="jet" viewBox="-57 -57 114 114"><path d="${planeD(g.shape)}"/></svg><img class="em" src="emblems/movie/${p.movie || p.emblems[0][0]}.webp">${p.badge ? `<img class="bd" src="emblems/movie/${p.badge}.webp">` : ""}
+      <div class="tx"><div class="g">${FULL[g.id] || g.title + " " + g.sub}</div><div class="n">${[...(p.big || g.ace)].map((c) => `<i>${c === " " ? "&nbsp;" : c}</i>`).join("")}</div>
+      ${ep ? `<div class="ep">${ep}</div>` : ""}</div></div>`;
+  }
   const root = document.createElement("div");
   root.id = "cmp";
   root.innerHTML = `
     <div id="c-shot"><i></i></div>
     <canvas id="c-fx" style="position:absolute"></canvas>
-    <div id="c-intro" class="sc"><div class="a">STRANGEREAL ACE FLIGHT RECORD</div><div class="b">ミッション間の移動距離</div><div class="s">6人の主人公で比べてみた</div>
-      <div class="row">${ORDER.map((id) => `<div class="one">${jet(R[id].g)}<p style="color:${R[id].g.color}">${tag(R[id].g)}</p></div>`).join("")}</div></div>
+    <div id="c-intro" class="sc"><div class="a">STRANGEREAL ACE FLIGHT RECORD</div><div class="b">ミッション間の移動距離</div><div class="s">${TITLED.length}人の主人公で比べてみた</div>
+      <div class="row">${TITLED.map((id) => `<div class="one">${jet(R[id].g)}<p style="color:${R[id].g.color}">${tag(R[id].g)}</p></div>`).join("")}</div></div>
+    ${MOVIE && !PART ? profHTML(R[MOVIE].g) : ""}
     <div id="c-flight" class="sc"><div id="c-card" style="position:absolute"><div class="g"></div><div class="n"></div><div class="w"></div></div>
-      <div id="c-song" style="position:absolute"></div><div id="c-note" style="position:absolute">${NOTE[EXTRA && ORDER[0]] || ""}</div>
+      <div id="c-song" style="position:absolute"></div><div id="c-note" style="position:absolute">${NOTE[(EXTRA || MOVIE) && ORDER[0]] || ""}</div>
       <div id="c-km" style="position:absolute"><div class="h">ミッション間の移動距離</div><div class="v"><span></span><small>km</small></div><div class="e"></div></div>
       <div id="c-mis" style="position:absolute"><div class="pos"></div><div class="n"></div><div class="t"></div><div class="l"></div></div>
       <div id="c-more" style="position:absolute">${EXTRA ? "ほかのエースは" : "6人の比較は"}<b>本編の動画</b>で</div>
@@ -220,14 +287,15 @@
     <div id="c-end"><div class="a">それぞれのミッション間の移動距離</div>
       <div class="row">${aces.map(({ g }) => `<div class="one">${jet(g)}<b style="color:${g.color}">${tag(g)}</b><span>${fmt(R[g.id].km)}<small> km</small></span><i>地球 ${(R[g.id].km / EARTH).toFixed(1)} 周</i></div>`).join("")}</div>
      <div class="d">ミッション地点を順番に最短距離で結んだ合計(基地への帰還や作戦中の移動は含まない)<br>ストレンジリアルの大きさは地球と同じと仮定${R.ac3 && aces.includes(R.ac3) ? "<br>3は5つの結末のうち、いちばん長くなったルート" : ""}</div></div>
-    <div id="c-lap" class="sc">${aces.map(({ g }, i, all) => { const h = Math.ceil(all.length / 2); return `<div class="p" style="--c:${g.color};top:${22 + (i % h) * 42 / (h - 1)}%;${i < h ? "left:3.5%" : "right:3.5%;text-align:right"}"><b>${tag(g)}</b><i>${g.title} ${g.sub}</i></div>`; }).join("")}</div>
+    <div id="c-lap" class="sc">${onGlobe.map(({ g }, i, all) => { const h = Math.ceil(all.length / 2), span = h > 3 ? 58 : 42; return `<div class="p" style="--c:${g.color};top:${(h > 3 ? 17 : 22) + (i % h) * span / (h - 1)}%;${i < h ? "left:3.5%" : "right:3.5%;text-align:right"}"><b>${tag(g)}</b><i>${g.title} ${g.sub.split("<br>")[0]}</i></div>`; }).join("")}</div>
     <div id="c-notice" class="sc"><div><b>注意</b>距離はミッションの地点どうしを直接結んだもので、空母や基地の中継は含めていません<br>地図上の位置は、おおよそのものです</div></div>
     <div id="c-black"></div><div id="c-line"></div>`;
   document.body.appendChild(root);
   await Promise.all(['500 20px "Barlow Condensed"', '600 20px "Barlow Condensed"', '700 20px "Barlow Condensed"', '20px "Share Tech Mono"'].map((f) => document.fonts.load(f)));
+  if (MOVIE) await Promise.all([...root.querySelectorAll("#c-prof img")].map((i) => i.decode()));
   const q = (s) => root.querySelector(s), op = (e, v) => { e.style.opacity = v; e.style.display = v > 0 ? "" : "none"; };
   const set = (e, v) => { if (e.textContent !== v) e.textContent = v; };
-  const el = { intro: q("#c-intro"), flight: q("#c-flight"), race: q("#c-race"), end: q("#c-end"), lap: q("#c-lap"), notice: q("#c-notice"), shot: q("#c-shot"), line: q("#c-line"), black: q("#c-black"), card: q("#c-card"), song: q("#c-song"), km: q("#c-km"), mis: q("#c-mis"), board: q("#c-board"), gl: q("#c-race .gl") };
+  const el = { prof: q("#c-prof"), intro: q("#c-intro"), flight: q("#c-flight"), race: q("#c-race"), end: q("#c-end"), lap: q("#c-lap"), notice: q("#c-notice"), shot: q("#c-shot"), line: q("#c-line"), black: q("#c-black"), card: q("#c-card"), song: q("#c-song"), km: q("#c-km"), mis: q("#c-mis"), board: q("#c-board"), gl: q("#c-race .gl") };
 
   // ---------- globe ----------
   $("others").checked = false;
@@ -238,7 +306,7 @@
   G.spin = false;
   function look(lat, lon, dist) { G.lat = G.tLat = lat; G.lon = G.tLon = lon; G.dist = G.tDist = dist; }
   // framing of each flight
-  aces.forEach((r) => {
+  onGlobe.forEach((r) => {
     const c = r.g.main[0].v.clone().set(0, 0, 0);
     r.g.main.forEach((m) => c.add(m.v));
     r.c = c.normalize();
@@ -292,6 +360,8 @@
   });
   // the moment of each flight that the music peaks (seconds into the flight)
   const PEAK = { ac04: 4, zero: 24, ac6: 2.2, ac7: 12, ac3d: 14.84, ac3: 14.65, acah: 7.5, acinf: 23.95 };
+  // in the movie these songs start under the profile from where they start in the flight, so the music is PROF seconds ahead
+  if (MOVIE && EARLY.includes(MOVIE) && PEAK[MOVIE] !== undefined) PEAK[MOVIE] -= PROF;
 
   function flightFx(r, u, e) {
     const eye = ll2v(G.lat, G.lon, G.dist), g = r.g, peak = u - PEAK[g.id];
@@ -341,8 +411,12 @@
   function useGame(g) { if (cur !== g) { cur = g; select(g, false, true); G.spin = false; } }
 
   // Title: a radar sweep turns once every SWEEP seconds and reveals one ace per turn.
-  const SWEEP = 1.8;
-  const jetAng = (i) => Math.atan2(innerHeight * 0.11 + U * 3.3, (i - 2.5) * U * 14.6);
+  const SWEEP = TITLED.length > 6 ? 1.15 : 1.8;
+  // angle of each aircraft on the title as seen from the centre of the screen
+  const jetAng = (i) => {
+    const b = root.querySelectorAll("#c-intro .one svg")[i].getBoundingClientRect();
+    return Math.atan2(b.top + b.height / 2 - innerHeight / 2, b.left + b.width / 2 - innerWidth / 2);
+  };
   const shownAt = (i) => 5 + i * SWEEP - (jetAng(0) - jetAng(i)) / (2 * Math.PI) * SWEEP;
   function intro(t) {
     useGame(null);
@@ -360,7 +434,7 @@
     });
     // the radar
     const cx = innerWidth / 2, cy = innerHeight / 2, rad = U * 48;
-    const on = ramp(t, 2.6, 3.6) * (1 - ramp(t, shownAt(5) + 0.6, shownAt(5) + 2));
+    const on = ramp(t, 2.6, 3.6) * (1 - ramp(t, shownAt(TITLED.length - 1) + 0.6, shownAt(TITLED.length - 1) + 2));
     fx.save();
     const still = 0.16 * ramp(t, 1.6, 2.8);
     for (let k = 1; k <= 4; k++) ring(cx, cy, rad * k / 4, U * 0.07, `rgba(127,214,255,${still})`);
@@ -378,15 +452,50 @@
   }
 
   const op2 = (x, v) => { x.style.display = v > 0 ? "block" : "none"; x.style.opacity = v; };
+  // where the camera looks during a flight: a time-smoothed copy of the aircraft's path
+  function lead(r, u, e) {
+    const c = r.c.clone().set(0, 0, 0);
+    for (let i = -30; i <= 30; i++) c.add(vecAt(r, r.km * flown(u + i * 0.1, e)).multiplyScalar(Math.exp(-i * i / 200)));
+    return c.normalize();
+  }
+
+  // The profile before a flight: the series, the name (TAC name, or callsign when there is none) and the best-known epithet.
+  // The globe turns to where the flight begins, and the emblem drops onto that spot.
+  function prof(r, t, e) {
+    // during a flight the globe sits off centre: find out by how much, and slide there with the emblem
+    if (!r.view || r.view.w !== innerWidth || r.view.h !== innerHeight) { useGame(r.g); r.view = { x: G.camera.view.offsetX, y: G.camera.view.offsetY, w: innerWidth, h: innerHeight }; }
+    useGame(null);
+    games.forEach((g) => (g.g3.group.visible = false));
+    const ll = vToLL(lead(r, 0, e)), left = PROF - t, k = ramp(t, PROF - 0.8, PROF - 0.08), gone = 1 - ramp(t, PROF - 0.95, PROF - 0.6);
+    const slide = ramp(t, PROF - 1.4, PROF);
+    G.camera.setViewOffset(innerWidth, innerHeight, r.view.x * slide, r.view.y * slide, innerWidth, innerHeight);
+    look(ll.lat, ll.lon - left * 5, 4.4 + left * 0.12);
+    $("globe").style.filter = LIGHT ? `opacity(${0.22 + 0.78 * ramp(t, PROF - 0.9, PROF)})` : `brightness(${0.3 + 0.7 * ramp(t, PROF - 0.9, PROF)})`;
+    const em = q("#c-prof .em"), on = t - 0.45, hot = on > 0 ? Math.exp(-on * 4) : 0;
+    em.style.opacity = lit(on) * (1 - ramp(k, 0.8, 1));
+    em.style.transform = `translate(${(25.5 * U - r.view.x) * k}px,${-r.view.y * k}px) scale(${(1 + 0.12 * hot + 0.006 * t) * (1 - 0.96 * k)})`;
+    if (!LIGHT) em.style.filter = `brightness(${1 + 0.5 * hot}) drop-shadow(0 0 ${U * 1.2}px rgba(0,0,0,.8))`;
+    const jetE = q("#c-prof .jet");
+    jetE.style.opacity = 0.13 * ramp(t, 0.6, 1.6) * gone;
+    jetE.style.transform = `translate(${(3 - t) * 1.1 * U}px,0) rotate(-62deg)`;
+    q("#c-prof .g").style.opacity = lit(t - 0.75) * gone;
+    root.querySelectorAll("#c-prof .n i").forEach((x, i) => {
+      const d = t - 0.95 - i * 0.055;
+      x.style.opacity = lit(d) * gone; x.style.transform = `translate(0,${(1 - out3(d / 0.25)) * 1.4 * U}px)`;
+    });
+    const ep = q("#c-prof .ep"), d = t - 1.95;
+    const bd = q("#c-prof .bd");
+    if (bd) { const b = t - 1.0; bd.style.opacity = lit(b) * gone; bd.style.transform = `scale(${1 + 0.3 * (b > 0 ? Math.exp(-b * 9) : 1)})`; }
+    if (ep) { ep.style.opacity = lit(d) * gone; ep.style.transform = `scale(${1 + 0.35 * (d > 0 ? Math.exp(-d * 9) : 1)})`; }
+  }
+
   let boardKey = "", cardOf = null;
   function flight(r, u, n) {
     const g = r.g, e = LAND[n], km = r.km * flown(u, e);
     useGame(g);
     g.p = posAt(r, km);
     // camera: follows a time-smoothed copy of the aircraft's path, then pulls back to the whole route
-    const c = r.c.clone().set(0, 0, 0);
-    for (let i = -30; i <= 30; i++) c.add(vecAt(r, r.km * flown(u + i * 0.1, e)).multiplyScalar(Math.exp(-i * i / 200)));
-    c.normalize();
+    const c = lead(r, u, e);
     // (in Zero the camera pulls back on the song's climax instead)
     const b0 = g.id === "zero" ? PEAK.zero : e - 0.4, back = ramp(u, b0, b0 + 2.2);
     const ll = vToLL(c.lerp(r.c, back).normalize());
@@ -475,8 +584,8 @@
     });
     rows.forEach((w) => {
       const g = w.r.g, km = Math.min(lead, w.r.km), fin = lead >= w.r.km;
-      const step = 60 / (rows.length - 1); // the six rows were 12% apart
-      w.e.style.top = 18.5 + w.i * step + "%"; w.e.style.height = Math.min(10.5, step * 0.875) + "%";
+      const many = rows.length > 10, step = (many ? 66 : 60) / (rows.length - 1); // the six rows were 12% apart
+      w.e.style.top = (many ? 15.5 : 18.5) + w.i * step + "%"; w.e.style.height = Math.min(10.5, step * 0.875) + "%";
       w.e.style.opacity = lit(u - 0.4 - w.i * 0.14);
       const x = km / axis * XW, e = w.e.children;
       e[1].style.width = x + "%";
@@ -509,23 +618,25 @@
   // every route at once, while the globe makes two full turns
   function lap(u) {
     useGame(null);
-    look(12, -60 + 720 * clamp(u / LAP), 3.9);
+    // (the parts of the full movie turn at the same rate as the presentation: 20 degrees a second)
+    look(12, (PART === "endreal" ? 20 : -60) + (PART ? 20 * u : 720 * clamp(u / LAP)), 3.9);
     root.querySelectorAll("#c-lap .p").forEach((e, i) => {
       e.style.opacity = lit(u - 0.8 - i * 0.7);
     });
   }
 
   function frame(t) {
-    t = SHORT < 0 ? clamp(t, 0, TOTAL) : START[SHORT] + clamp(t, 0, LEN[SHORT] - 1e-4);
+    t = SHORT < 0 ? clamp(t, 0, TOTAL - 1e-4) : START[SHORT] + clamp(t, 0, LEN[SHORT] - 1e-4);
     const tr = t - RACE_AT;
     let n = 0;
     while (n < ORDER.length - 1 && t >= START[n + 1]) n++;
-    const sc = t < NOTICE ? "notice" : t < INTRO ? "intro" : tr < 0 ? "flight" : tr < RACE ? "race" : t < LAP_AT ? "end" : "lap";
+    const sc = t < NOTICE ? "notice" : t < INTRO ? (MOVIE && !PART ? "prof" : "intro") : tr < 0 ? "flight" : tr < RACE ? "race" : t < LAP_AT ? "end" : "lap";
     clearFx();
     op(el.notice, sc === "notice" ? 1 : 0);
     op(el.shot, sc === "notice" ? 1 : 0);
     op(el.intro, sc === "intro" ? 1 : 0);
-    op(el.flight, sc === "flight" ? 1 : 0);
+    if (el.prof) op(el.prof, sc === "prof" ? 1 : 0);
+    op(el.flight, sc === "flight" ? (MOVIE ? Math.max(ramp(t, START[n], START[n] + 0.4), 1e-3) : 1) : 0);
     op(el.race, sc === "race" || sc === "end" ? (sc === "race" ? 1 : 1 - ramp(tr, RACE, RACE + 0.8)) : 0);
     op(el.end, sc === "end" ? ramp(tr, RACE + 0.3, RACE + 1.2) : 0);
     op(el.lap, sc === "lap" ? 1 : 0);
@@ -536,13 +647,15 @@
       q("#c-shot i").style.transform = `scale(${1.02 + 0.06 * t / NOTICE})`; // slowly closing in
     }
     else if (sc === "intro") intro(t - NOTICE);
+    else if (sc === "prof") prof(fly[n], t, LAND[n]);
     else if (sc === "flight") flight(fly[n], t - START[n], n);
     else if (sc === "lap") lap(t - LAP_AT);
     else race(tr);
     // at every cut a line of light runs down the screen, drawing black over the old scene,
     // then runs down again to uncover the new one
-    const W = 0.32, cut = SHORT >= 0 ? undefined : [0, NOTICE, ...START, RACE_AT, LAP_AT].find((c) => Math.abs(t - c) < W);
-    const fade = ramp(t, TOTAL - 2.2, TOTAL - 0.2);
+    const W = 0.32, cut = SHORT >= 0 ? undefined : MOVIE ? undefined : [0, NOTICE, ...START, RACE_AT, LAP_AT].find((c) => Math.abs(t - c) < W);
+    const fade = PART === "end" ? Math.max(1 - ramp(t, 0, 1), ramp(t, TOTAL - 0.6, TOTAL - 0.05)) : PART === "endreal" ? Math.max(1 - ramp(t, 0, 0.6), ramp(t, TOTAL - 2.2, TOTAL - 0.2)) :
+      MOVIE ? Math.max(1 - ramp(t, 0, 1), ramp(t, TOTAL - 1.5, TOTAL - 0.05)) : ramp(t, TOTAL - 2.2, TOTAL - 0.2);
     op(el.black, cut !== undefined ? 1 : fade);
     let top = 0, bottom = 0, line = -1;
     if (cut !== undefined) {
@@ -552,7 +665,7 @@
     el.black.style.clipPath = `inset(${top}% 0 ${bottom}% 0)`;
     op(el.line, line >= 0 ? 1 : 0);
     el.line.style.top = line * 100 + "%";
-    if (sc !== "flight") aces.forEach((r) => (r.g.g3.group.visible = sc !== "intro"));
+    if (sc !== "flight" && sc !== "prof") onGlobe.forEach((r) => (r.g.g3.group.visible = sc !== "intro"));
     globeFrame(0);
     // these need the camera where this frame has put it
     if (sc === "flight") { heading(fly[n], t - START[n], LAND[n]); flightFx(fly[n], t - START[n], LAND[n]); }
@@ -561,14 +674,14 @@
   // ---------- playback ----------
   const TIME = SHORT < 0 ? TOTAL : LEN[SHORT];
   window.CMP_FRAME = frame; window.CMP_TOTAL = TIME;
-  window.CMP_AT = SHORT < 0 || EXTRA ? 0 : START[SHORT]; // where in the soundtrack it starts
-  window.CMP_SONG = EXTRA ? `short_${ORDER[0]}.m4a` : "mix.m4a"; // and the soundtrack, in bgm/
+  window.CMP_AT = PART === "endreal" ? RACE + ENDING + 24 : SHORT < 0 || EXTRA ? 0 : START[SHORT]; // where in the soundtrack it starts
+  window.CMP_SONG = PART === "endreal" ? "movie_end.m4a" : MOVIE ? `movie_${MOVIE}.m4a` : EXTRA ? `short_${ORDER[0]}.m4a` : "mix.m4a"; // and the soundtrack, in bgm/
   let t = +(opt.get("t") || 0), playing = false, last = 0, drift = 0;
   const audio = new Audio();
   let sound = false; // no soundtrack: run silent
   // Loaded whole, because a simple local web server can't seek inside a file.
   try {
-    const res = SHORT < 0 && await fetch("bgm/mix.m4a", { cache: "no-cache" });
+    const res = SHORT < 0 && await fetch("bgm/" + window.CMP_SONG, { cache: "no-cache" });
     if (res && res.ok) { audio.src = URL.createObjectURL(await res.blob()); sound = true; }
   } catch (e) {}
   // On the web there is no soundtrack, and the flights can be watched on the map itself:
