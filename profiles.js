@@ -30,7 +30,7 @@ window.PROFILES = {
       ["エッジ", "永瀬ケイ", "スカーフェイス2", null, null],
       ["スラッシュ", "ジョン・ハーバート", "スカーフェイス2", null, null]
     ],
-    awacs: "キーノート(作戦司令官 ウルリッヒ・オルセン)", emblems: [["scarface", "スカーフェイス隊"], ["phoenix", "フェニックス"]], src: ["Phoenix", "Scarface_Squadron"], ja: "エースコンバット2"
+    awacs: "キーノート(作戦司令官 ウルリッヒ・オルセン)", emblems: [["phoenix", "フェニックス"], ["scarface", "スカーフェイス隊"]], src: ["Phoenix", "Scarface_Squadron"], ja: "エースコンバット2"
   },
   ac04: {
     call: "メビウス1", tac: null, units: ["ISAF空軍 第118戦術航空隊「メビウス」 1番機"], base: null,
@@ -62,7 +62,7 @@ window.PROFILES = {
     known: "大馬鹿野郎",
     badge: "trigger", // the strikes large, his own emblem small
     call: "メイジ2 → スペア15 → ストライダー1", tac: "トリガー", units: ["第508戦術戦闘飛行隊「メイジ」 2番機", "第444航空基地飛行隊「スペア」 15番機", "長距離戦略打撃群 第124戦術戦闘飛行隊「ストライダー」 1番機"], base: "フォートグレイス基地 → 第444航空基地 → 各地",
-    names: [["3本線", "敵味方の双方"], ["罪線", "スペア隊で尾翼に引かれた線"], ["大馬鹿野郎", "バンドッグ、エイブリルたち"]],
+    names: [["三本線", "敵味方の双方"], ["罪線", "スペア隊で尾翼に引かれた線"], ["大馬鹿野郎", "バンドッグ、エイブリルたち"]],
     wing: [
       ["クラウン", null, "メイジ1", "F-16C", null],
       ["カウント", null, "スペア2 → ストライダー2", null, "軌道エレベーターの地下に胴体着陸し、生還"],
@@ -72,7 +72,7 @@ window.PROFILES = {
       ["フーシェン", null, "サイクロプス4 → ストライダー4", "F-15C", "生存"],
       ["ワイズマン", null, "サイクロプス1 / 中隊長", "F-15C", "ファーバンティで戦死"]
     ],
-    awacs: "スカイキーパー → バンドッグ → ロングキャスター", emblems: [["strikes", "3本線"], ["trigger", "トリガー"], ["mage", "メイジ隊"], ["spare", "スペア隊"], ["strider", "ストライダー隊"]], src: ["Trigger", "Mage_Squadron", "Spare_Squadron", "Strider_Squadron"], ja: "エースコンバット7 スカイズ・アンノウン"
+    awacs: "スカイキーパー → バンドッグ → ロングキャスター", emblems: [["strikes", "三本線"], ["trigger", "トリガー"], ["mage", "メイジ隊"], ["spare", "スペア隊"], ["strider", "ストライダー隊"]], src: ["Trigger", "Mage_Squadron", "Spare_Squadron", "Strider_Squadron"], ja: "エースコンバット7 スカイズ・アンノウン"
   },
   acx: {
     route: "分岐は代表の1ルート",
@@ -93,7 +93,7 @@ window.PROFILES = {
       ["ノイズ", "ウィリアム・コスター", "ジョーカー4 → 2", null, "生存"],
       ["リトル・ビー", "キャサリン・エバンズ「ケイト」", "クィーン隊隊長 → ジョーカー4", "F/A-18C", "撃墜されたのち救助され、合流"]
     ],
-    awacs: "ディーラー", emblems: [["joker", "ジョーカー隊"], ["fivewings", "五枚羽"]], src: ["Rex", "Joker_Flight", "Terminus_Fingers", "Ellington_Baxter"], ja: "エースコンバット8 ウイングス・オブ・シーヴ"
+    awacs: "ディーラー", emblems: [["fivewings", "五枚羽"], ["joker", "ジョーカー隊"]], src: ["Rex", "Joker_Flight", "Terminus_Fingers", "Ellington_Baxter"], ja: "エースコンバット8 ウイングス・オブ・シーヴ"
   },
   ac3: {
     route: "5つの結末のうち、いちばん長いルート",
