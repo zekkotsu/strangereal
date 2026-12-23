@@ -323,7 +323,7 @@ window.GAMES.push((({ missions, craft, shape }) => ({
 window.REAL = [
   {
     id: "acx2", no: "X2", title: "ACE COMBAT X2", sub: "Joint Assault",
-    ace: "ANTARES 1", unit: "マーティネズ・セキュリティー M42飛行中隊", war: "対ヴァラヒア戦", span: "2010 – 2011", color: "#ff7a6b", craft: "F-22A", shape: "f22",
+    ace: "ANTARES 1", unit: "マーティネズ・セキュリティー M42飛行中隊", war: "対ヴァラヒア戦", span: "2010 – 2011", color: "#ff7a6b", craft: "Su-37", craftIs: "エンディングの機体", shape: "su37", // the aircraft of the last cutscene; the cover shows an F-22A
     missions: [
       { n: "01", t: "Steel Axe", d: "2010.11.13", loc: "ミッドウェー島", lat: 28.21, lon: -177.37 },
       { n: "02", t: "Bird Hunt", d: "2010.11.15", loc: "東京", lat: 35.65, lon: 139.8 },
